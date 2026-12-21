@@ -65,6 +65,14 @@ main{flex:1;padding:0 0 96px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .modal{position:fixed;inset:0;background:rgba(20,33,61,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
 .modal.on{display:flex}
+#busy{position:fixed;inset:0;z-index:40;background:rgba(20,33,61,.55);display:none;align-items:center;justify-content:center;padding:24px}
+#busy.on{display:flex}
+#busy>div{background:#fff;border-radius:16px;padding:22px 20px;width:100%;max-width:320px;text-align:center}
+#busy .sp{width:40px;height:40px;border-radius:50%;border:4px solid #D6DFEC;border-top-color:var(--navy);margin:0 auto 12px;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#busy .bar2{height:8px;background:#EEF0F3;border-radius:4px;margin-top:12px;overflow:hidden}
+#busy .bar2 i{display:block;height:100%;width:0;background:var(--navy);transition:width .2s}
+main .blurcv, .an-blur{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .blurcv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #coach{position:fixed;inset:0;z-index:30;display:none}
 #coach.on{display:block}
@@ -100,7 +108,7 @@ pre.tpl{white-space:pre-wrap;font:13px/1.7 inherit;background:#F4F5F7;border-rad
   </nav>
   <div id="shield">나의매니저</div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <div id="coach" role="dialog" aria-modal="true" aria-label="사용법 안내"><div class="hole"></div><div class="bub"></div></div><div class="modal" id="modal" role="dialog" aria-modal="true"><div id="mbody"></div></div>
+  <div id="busy" role="status" aria-live="polite"><div><div class="sp"></div><b id="busy-t" style="font-size:15px">불러오는 중</b><div class="small" id="busy-s" style="margin-top:4px"></div><div class="bar2"><i id="busy-p"></i></div></div></div><div id="coach" role="dialog" aria-modal="true" aria-label="사용법 안내"><div class="hole"></div><div class="bub"></div></div><div class="modal" id="modal" role="dialog" aria-modal="true"><div id="mbody"></div></div>
 </div>
 
 <script>
@@ -271,18 +279,15 @@ const V = {
         ${A.imgs.length>20?'<div class="small" style="margin-top:6px;color:var(--amb)">AI 앱은 한 번에 보통 20장 안팎까지 받습니다. 쪽수가 많으면 핵심 쪽만 남기거나 나눠서 분석하세요.</div>':''}</div>`:''}
       ${(A.pdfs||[]).length?`<div class="card"><h3>올린 PDF</h3>${A.pdfs.map(x=>`<div class="small" style="color:var(--ink)">📄 ${esc(x.name)} · ${x.pages}쪽${x.text?' · 글 꺼냄':' · 원본으로만 보냄'}</div>`).join('')}<div class="small" style="margin-top:6px">[가리지 않고 바로 AI에 보내기]를 누르면 PDF 원본을 그대로 보냅니다(약 100쪽까지).</div></div>`:''}
       ${A.showText||A.text?`<div class="card"><label class="field" style="margin-top:0">서류 글 <span class="small" style="font-weight:400">· 복사해 온 글을 붙여 넣는 칸</span><textarea id="an-text" rows="7" autocomplete="off" placeholder="전자소송·이메일·한글/워드 문서에서 서류 글을 복사(전체 선택→복사)한 뒤 여기에 붙여 넣으세요. PDF 파일은 위의 [사진·PDF]로 올리면 됩니다.">${esc(A.text)}</textarea></label><button class="btn ghost" data-act="clippaste" style="margin-top:8px">복사한 글 바로 붙여넣기</button>${A.pdfText?'<div class="small" style="margin-top:6px">PDF에서 꺼낸 글입니다. 이름·번호 등은 보낼 때 자동으로 가립니다.</div>':''}</div>`:''}
-      <div class="card">${hint}</div>
+      <div class="card">${A.autoNote?`<div class="small" style="margin:-2px 0 8px;padding:8px 10px;border-radius:8px;background:${A.autoSet?'#E8F3EE':'#F4F5F7'};color:${A.autoSet?'var(--grn)':'var(--mute)'};font-weight:600">${esc(A.autoNote)}</div>`:''}${hint}</div>
       <div style="padding:16px 12px 0"><button class="btn" data-act="anblur">다음 · 개인정보 가리기</button><button class="btn ghost" data-act="nomask" style="margin-top:8px">가리지 않고 바로 AI에 보내기</button><div class="small" style="margin-top:6px;text-align:center">개인정보가 없는 서류는 가리기 없이 바로 보낼 수 있습니다.</div></div>`;
     if (A.step==='blur') return `<div class="bar"><button class="ib" data-act="anback" aria-label="뒤로">${back}</button><h2>개인정보 가리기</h2></div>
-      <div style="position:sticky;top:56px;z-index:4;background:var(--bg,#F2F4F7);padding:8px 12px"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px">
-        <button class="btn ${A.draw?'ghost':''}" data-act="drawoff" aria-pressed="${!A.draw}" style="min-height:44px;border:0">✋ 화면 넘기기</button>
-        <button class="btn ${A.draw?'':'ghost'}" data-act="drawon" aria-pressed="${!!A.draw}" style="min-height:44px;border:0;${A.draw?'background:#F5A524;color:#14213D':''}">■ 가리기 그리기</button></div>
-        <div class="small" style="margin-top:4px;text-align:center">${A.draw?'사진 위를 손가락으로 대각선으로 끌면 가려집니다. 다 그렸으면 화면 넘기기로 바꾸세요.':'지금은 화면을 위아래로 넘길 수 있습니다. 가리려면 가리기 그리기를 누르세요.'}</div></div>
+      <div style="position:sticky;top:56px;z-index:4;background:#FFF6E5;border-bottom:1px solid #F5D9A6;padding:10px 14px;font-size:13.5px;line-height:1.5;color:#5A4210"><b>그냥 쓸면</b> 화면이 넘어가고, <b>손가락을 꾹 누르면(진동) 그 자리부터 끌어서</b> 가릴 네모를 그립니다.</div>
       ${A.err?`<div class="banner"><b>분석하지 못했습니다</b> · ${esc(A.err)}</div>`:''}
       <div class="card" style="background:#E8F3EE"><b style="color:var(--grn);font-size:13.5px">AI로 보내기 전에 휴대폰 안에서 가립니다</b><div class="small" style="color:#2B4A3F">이름·주민번호·계좌·주소·연락처를 가리세요. 자동 찾기도 이 기기 안에서 글자를 읽습니다. 원본 사진은 밖으로 나가지 않습니다.</div></div>
       ${A.imgs.length>1?`<div style="padding:10px 12px 0"><button class="btn ghost" data-act="autoall">모든 쪽 자동 찾기 (${A.imgs.length}쪽)</button></div>`:''}
-      ${A.imgs.map((o,i)=>`<div class="card"><div class="row"><b style="font-size:14px">${i+1}쪽 · 가린 곳 ${o.rects.length}개</b><span style="display:flex;gap:6px"><button class="chip" data-auto="${i}">자동 찾기</button><button class="chip" data-undo="${i}" ${o.rects.length?'':'disabled'}>되돌리기</button></span></div>
-        <canvas data-ci="${i}" class="blurcv" style="width:100%;height:auto;margin-top:8px;border-radius:8px;touch-action:${A.draw?'none':'pan-y'};background:#eee;${A.draw?'outline:3px solid #F5A524;':''}" aria-label="${i+1}쪽"></canvas>
+      ${A.imgs.map((o,i)=>`<div class="card"><div class="row"><b style="font-size:14px" id="cnt${i}">${i+1}쪽 · 가린 곳 ${o.rects.length}개</b><span style="display:flex;gap:6px"><button class="chip" data-auto="${i}">자동 찾기</button><button class="chip" data-undo="${i}" ${o.rects.length?'':'disabled'}>되돌리기</button></span></div>
+        <canvas data-ci="${i}" class="blurcv" style="width:100%;height:auto;margin-top:8px;border-radius:8px;touch-action:pan-y pinch-zoom;background:#eee;" aria-label="${i+1}쪽"></canvas>
         </div>`).join('')}
       ${A.imgs.length?`<div style="padding:10px 12px 0"><button class="btn ghost" data-act="peek">${A.peek?'다시 가리기':'잠깐 원본 보기'}</button></div>`:''}
       ${A.text?`<div class="card"><h3>AI가 받는 글</h3><pre class="tpl">${esc(maskText(A.text))}</pre><div class="small" style="margin-top:6px">이름은 [인물1]처럼 바뀌어 전달됩니다.</div></div>`:''}
@@ -438,7 +443,7 @@ const V = {
       <label class="btn ghost" style="cursor:pointer">백업 파일 불러오기<input type="file" id="imp" accept="application/json,.json" style="display:none"></label></div>
       <div class="small" style="margin-top:6px">휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니 가끔 백업 파일을 받아 두세요.</div></div>
     <div class="card"><h3>공휴일 정보</h3><div class="small">2026년·2027년 공휴일과 대체공휴일, 올해부터 공휴일이 된 노동절(5. 1.)·제헌절(7. 17.)이 반영돼 있습니다. 임시공휴일이 새로 생기면 앱을 갱신해야 합니다.</div></div>
-    <div class="card"><h3>이 앱에 대해</h3><div class="small">나의매니저 · 기한 계산·알림, 사건대장, 서류 사진 분석(Claude·ChatGPT·Gemini 앱으로 보내기), 교차 검토, 과거 사례, 판단 트리·서식. 계산된 기한은 참고용이니 중요한 기한은 서류 원문으로 한 번 더 확인하세요.</div></div>
+    <div class="card"><h3>이 앱에 대해 <span class="pill blu">${APP_VER}번째 업데이트</span></h3><button class="btn ghost" data-act="hardreload" style="margin:6px 0 10px">최신 버전으로 새로고침</button><div class="small">나의매니저 · 기한 계산·알림, 사건대장, 서류 사진 분석(Claude·ChatGPT·Gemini 앱으로 보내기), 교차 검토, 과거 사례, 판단 트리·서식. 계산된 기한은 참고용이니 중요한 기한은 서류 원문으로 한 번 더 확인하세요.</div></div>
     <div style="padding:16px 12px 0"><button class="btn warn" data-act="wipe">모든 데이터 지우기</button></div>`;
   }
 };
@@ -507,17 +512,46 @@ function drawImg(cv, o, peek, temp){
 }
 function blurredData(o){ const c=document.createElement('canvas'); drawImg(c,o,false); return c.toDataURL('image/jpeg',0.85); }
 function loadPdfJs(){ return new Promise((res,rej)=>{ if(window.pdfjsLib) return res(); const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'; s.onload=()=>{ window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'; res(); }; s.onerror=rej; document.head.appendChild(s); }); }
+function busyOn(t, sub){ $('#busy-t').textContent=t; $('#busy-s').textContent=sub||''; $('#busy-p').style.width='0'; $('#busy').classList.add('on'); }
+function busyStep(sub, frac){ $('#busy-s').textContent=sub||''; if(frac!=null) $('#busy-p').style.width=Math.round(frac*100)+'%'; }
+function busyOff(){ $('#busy').classList.remove('on'); }
+/* 서류 종류 자동 분류 (기기 안 키워드) */
+const CLS = [
+ ['stmt', /채권\s*압류\s*및\s*추심\s*명령|압류\s*및\s*추심|추심\s*명령|전부\s*명령|진술\s*최고|채권\s*압류\s*명령|채권\s*가압류/],
+ ['tx', /체납|국세징수|지방세징수|압류\s*통지서/],
+ ['po', /지\s*급\s*명\s*령/],
+ ['rc', /이행\s*권고\s*결정/],
+ ['sr', /화해\s*권고\s*결정/],
+ ['md', /조정\s*(을|에)\s*갈음/],
+ ['iq', /즉시\s*항고/],
+ ['co', /보정\s*명령|석명\s*준비\s*명령|석명\s*명령|문서\s*제출\s*명령/],
+ ['an', /소\s{0,8}장(?![가-힣])|청\s*구\s*취\s*지/],
+ ['ap', /판\s{0,8}결(?![가-힣])[\s\S]{0,400}주\s{0,8}문/],
+ ['cv', /민원|금융감독원|금감원|분쟁\s*조정\s*신청/],
+ ['lt', /내용\s*증명|통\s*고\s*서|최\s*고\s*서/]
+];
+function classify(t){ t=String(t||'').slice(0,4000); let best=null, at=1e9; for(const [id,re] of CLS){ const m=t.match(re); if(m && m.index<at){ at=m.index; best=id; } } return best; }
+function setAuto(id, how){ const A=st.an; if(!id) { A.autoNote='자동으로 알아보지 못했습니다 · 아래에서 골라 주세요'; return; } if(A.hint==='auto' || A.autoSet){ A.hint=id; A.autoSet=true; } const r=R(id); A.autoNote=`자동 분류(${how}): ${r.name}${r.n?` · 법정 기한 ${r.n%7===0&&r.n<30?r.n/7+'주':r.n+'일'}`:' · 기한 직접 입력'} · ${(CAT[r.cat]||CAT.etc)[0]}`; }
+async function classifyImg(o){
+  const A=st.an; if(!(A.hint==='auto'||A.autoSet)) return;
+  A.autoNote='서류 종류를 확인하는 중입니다 (이 기기 안에서 첫 쪽 글자 읽기)'; render();
+  try{ await loadTess(); const c=document.createElement('canvas'); const k=Math.min(1,1400/o.w); c.width=Math.round(o.w*k); c.height=Math.round(o.h*k*0.55); c.getContext('2d').drawImage(o.img,0,0,o.w,o.h*0.55,0,0,c.width,c.height);
+    const {data}=await window.Tesseract.recognize(c.toDataURL('image/jpeg',0.85),'kor'); setAuto(classify(data.text),'첫 쪽'); }
+  catch(e){ A.autoNote='자동 분류를 쓸 수 없습니다 · 아래에서 골라 주세요'; }
+  if(st.view==='an' && A.step==='cap') render();
+}
 const PDFOPT = {cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/', cMapPacked:true, standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'};
 async function openPdf(file){
   await loadPdfJs();
   const pdf = await window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()), ...PDFOPT}).promise;
   const n = Math.min(pdf.numPages, 100); let text='';
-  for(let i=1;i<=n;i++){ const pg=await pdf.getPage(i); const tc=await pg.getTextContent(); text += tc.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('').trim()+'\n\n'; }
+  for(let i=1;i<=n;i++){ const pg=await pdf.getPage(i); const tc=await pg.getTextContent(); text += tc.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('').trim()+'\n\n'; if(i%3===0||i===n) busyStep(`글자 확인 ${i} / ${n}쪽`, i/n*0.3); }
   return {pdf, file, pages:pdf.numPages, textPages:n, hasText:text.replace(/\s/g,'').length > Math.min(n,20)*80, text:text.trim()};
 }
 async function renderPages(pdf, list){
   const out=[];
-  for(const i of list){ const pg=await pdf.getPage(i); const v0=pg.getViewport({scale:1}); const k=Math.min(2.2, 1800/Math.max(v0.width,v0.height)); const v=pg.getViewport({scale:k});
+  let done=0;
+  for(const i of list){ busyStep(`${i}쪽을 사진으로 바꾸는 중 (${done+1} / ${list.length})`, 0.3+0.7*done/list.length); done++; const pg=await pdf.getPage(i); const v0=pg.getViewport({scale:1}); const k=Math.min(2.2, 1800/Math.max(v0.width,v0.height)); const v=pg.getViewport({scale:k});
     const c=document.createElement('canvas'); c.width=Math.round(v.width); c.height=Math.round(v.height); const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
     await pg.render({canvasContext:ctx, viewport:v}).promise; const d=c.toDataURL('image/jpeg',0.85); c.width=c.height=0; out.push({id:uid(), src:d, img:await loadImg(d), w:Math.round(v.width), h:Math.round(v.height), rects:[]}); }
   return out;
@@ -525,16 +559,20 @@ async function renderPages(pdf, list){
 function parseRange(t, max){ const set=new Set(); String(t||'').split(/[,\s]+/).forEach(x=>{ const m=x.match(/^(\d+)(?:[-~](\d+))?$/); if(!m) return; let a=+m[1], b=m[2]?+m[2]:a; if(a>b)[a,b]=[b,a]; for(let k=Math.max(1,a);k<=Math.min(max,b);k++) set.add(k); }); return [...set].sort((a,b)=>a-b); }
 const MAXIMG = 20;
 async function addFiles(fs){
-  const A=st.an; A.pdfs=A.pdfs||[]; let nImg=0, msgs=[];
+  const A=st.an; A.pdfs=A.pdfs||[]; let nImg=0, msgs=[]; const hadImgs=A.imgs.length, hadText=!!A.text;
+  busyOn(fs.some(f=>/pdf/i.test(f.type)||/\.pdf$/i.test(f.name))?'PDF 불러오는 중':'사진 불러오는 중', fs.length+'개 파일');
+  try{
   for(const f of fs){
     if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){
-      toast('PDF를 여는 중입니다'); const r=await openPdf(f);
+      busyStep(f.name, 0); const r=await openPdf(f);
       if(r.hasText){ const t=r.text; A.text=(A.text?A.text+'\n\n':'')+t; A.showText=true; A.pdfText=true; A.pdfs.push({file:f, name:f.name, pages:r.pages, text:t});
         msgs.push(`PDF ${r.textPages}쪽의 글을 꺼냈습니다`+(r.pages>r.textPages?` (앞 ${r.textPages}쪽)`:'')); }
       else if(r.pages<=MAXIMG){ A.imgs.push(...await renderPages(r.pdf, Array.from({length:r.pages},(_,k)=>k+1))); msgs.push(`스캔 PDF ${r.pages}쪽을 사진으로 올렸습니다`); }
-      else { A.pend=r; pdfAsk(); if(msgs.length) toast(msgs.join(' · ')); render(); return; }
-    } else { A.imgs.push(await fileToImg(f)); nImg++; }
+      else { busyOff(); A.pend=r; if(!hadText && (A.hint==='auto'||A.autoSet)) A.pendCls=true; pdfAsk(); if(msgs.length) toast(msgs.join(' · ')); render(); return; }
+    } else { busyStep(`사진 ${nImg+1} / ${fs.length}`, nImg/fs.length); A.imgs.push(await fileToImg(f)); nImg++; }
   }
+  } finally { busyOff(); }
+  if(!hadText && A.text) setAuto(classify(A.text),'PDF 글'); else if(!hadImgs && A.imgs.length && !A.text) classifyImg(A.imgs[0]);
   if(nImg) msgs.unshift(nImg+'쪽을 올렸습니다');
   toast(msgs.join(' · ')); render();
 }
@@ -704,6 +742,7 @@ function installCard(){
 
 /* ---------- 앱 주소 · 설치 안내 · 사용법 ---------- */
 const APP_URL = 'https://choichangyoel-lab.github.io/mymanager/';
+const APP_VER = '11';
 const HELP = [
  ['처음 시작하기', `<ol><li>설치 안내가 뜨면 <b>앱 설치</b>(안드로이드) 또는 <b>공유 → 홈 화면에 추가</b>(아이폰)를 누릅니다.</li><li>설정 → 보안에서 <b>앱 잠금(PIN)</b>을 켭니다. 켜면 사건·사진이 암호화됩니다.</li><li>휴대폰에 Claude·ChatGPT·Gemini 앱 중 쓰는 앱을 설치하고 로그인해 둡니다.</li></ol>`],
  ['홈 — 4대 업무', `<p>미수채권 회수 · 고객 민원 · 압류·집행 서류 · 계약·자문·소송 카드를 누르면 그 업무의 사건만 모아 봅니다. 아래에는 기한이 가까운 순서로 할 일이 나옵니다.</p>`],
@@ -765,16 +804,26 @@ function render(){
   document.querySelector('.tabs').style.display = st.view==='form' ? 'none' : 'grid';
   after();
 }
-function readAn(){ const A=st.an, v=id=>{ const e=$('#'+id); return e?e.value:undefined; }; ['text','hint','draft','dl'].forEach(k=>{ const x=v('an-'+k); if(x!==undefined) A[k]=x; }); }
+function readAn(){ const A=st.an, v=id=>{ const e=$('#'+id); return e?e.value:undefined; }; ['text','hint','draft','dl'].forEach(k=>{ const x=v('an-'+k); if(x!==undefined) A[k]=x; }); if(A.text && A.hint==='auto'){ const c=classify(A.text); if(c) setAuto(c,'글'); } }
 function after(){
   if(st.view==='an' && st.an.step==='blur') document.querySelectorAll('canvas[data-ci]').forEach(cv=>{
     const o=st.an.imgs[+cv.dataset.ci]; if(!o) return; drawImg(cv,o,st.an.peek); let s0=null;
     const pt=e=>{ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*o.w/r.width, y:(e.clientY-r.top)*o.h/r.height}; };
     const box=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(b.x-a.x),h:Math.abs(b.y-a.y)});
-    cv.onpointercancel=()=>{ s0=null; drawImg(cv,o,st.an.peek); };
-    cv.onpointerdown=e=>{ if(!st.an.draw) return; s0=pt(e); try{ cv.setPointerCapture(e.pointerId); }catch(x){} e.preventDefault(); };
-    cv.onpointermove=e=>{ if(s0) drawImg(cv,o,st.an.peek,box(s0,pt(e))); };
-    cv.onpointerup=e=>{ if(!s0) return; const r=box(s0,pt(e)); s0=null; if(r.w>o.w/60 && r.h>o.h/120){ o.rects.push(r); render(); } else drawImg(cv,o,st.an.peek); };
+    const done=r=>{ if(r.w>o.w/60 && r.h>o.h/120){ o.rects.push(r); const lb=document.getElementById('cnt'+cv.dataset.ci); if(lb) lb.textContent=(+cv.dataset.ci+1)+'쪽 · 가린 곳 '+o.rects.length+'개'; const ub=document.querySelector('[data-undo="'+cv.dataset.ci+'"]'); if(ub) ub.disabled=false; } drawImg(cv,o,st.an.peek); };
+    /* 손가락: 꾹 누르면(0.35초) 그리기, 그냥 쓸면 화면 넘기기 */
+    let tm=null, armed=false, st0=null;
+    const tp=t=>pt({clientX:t.clientX, clientY:t.clientY});
+    cv.addEventListener('touchstart', e=>{ if(e.touches.length!==1) return; const t=e.touches[0]; st0={x:t.clientX,y:t.clientY}; s0=tp(t); armed=false; clearTimeout(tm);
+      tm=setTimeout(()=>{ armed=true; try{ navigator.vibrate&&navigator.vibrate(15); }catch(x){} const k=o.w/40; drawImg(cv,o,st.an.peek,{x:s0.x-k/2,y:s0.y-k/2,w:k,h:k}); }, 350); }, {passive:true});
+    cv.addEventListener('touchmove', e=>{ const t=e.touches[0]; if(armed){ e.preventDefault(); drawImg(cv,o,st.an.peek,box(s0,tp(t))); } else if(st0 && Math.hypot(t.clientX-st0.x,t.clientY-st0.y)>8){ clearTimeout(tm); st0=null; } }, {passive:false});
+    cv.addEventListener('touchend', e=>{ clearTimeout(tm); if(armed){ e.preventDefault(); const t=e.changedTouches[0]; done(box(s0,tp(t))); } armed=false; st0=null; s0=null; }, {passive:false});
+    cv.addEventListener('touchcancel', ()=>{ clearTimeout(tm); armed=false; s0=null; drawImg(cv,o,st.an.peek); });
+    cv.addEventListener('contextmenu', e=>e.preventDefault());
+    /* 마우스(PC) */
+    cv.onpointerdown=e=>{ if(e.pointerType!=='mouse') return; s0=pt(e); try{ cv.setPointerCapture(e.pointerId); }catch(x){} e.preventDefault(); };
+    cv.onpointermove=e=>{ if(e.pointerType==='mouse' && s0) drawImg(cv,o,st.an.peek,box(s0,pt(e))); };
+    cv.onpointerup=e=>{ if(e.pointerType!=='mouse' || !s0) return; const r=box(s0,pt(e)); s0=null; done(r); };
   });
   if(st.view==='detail'){ const el=$('#att'); if(el) attachOf(st.id).then(async xs=>{ if(!xs.length){ el.innerHTML='<span class="small">첨부된 사진이 없습니다</span>'; return; } const us=await Promise.all(xs.map(unpackFile)); st.attUrls=us; el.innerHTML=us.map((u,i)=>u?`<button class="ib" data-att="${i}" style="width:96px;height:124px;padding:0;overflow:hidden;border:1px solid var(--line)"><img src="${u}" alt="${esc(xs[i].name)}" style="width:100%;height:100%;object-fit:cover"></button>`:'').join(''); }); }
 }
@@ -846,10 +895,9 @@ document.addEventListener('click', e=>{
   else if(a==='peek'){ st.an.peek=!st.an.peek; render(); }
   else if(a==='clippaste'){ (navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(v=>{ if(!v) return toast('복사한 글이 없습니다'); readAn(); st.an.text=(st.an.text?st.an.text+'\n':'')+v; render(); toast('붙여 넣었습니다'); }).catch(()=>toast('입력칸을 길게 눌러 붙여넣기를 눌러 주세요')); }
   else if(a==='autoall'){ const xs=st.an.imgs; toast('모든 쪽의 글자를 이 기기에서 읽는 중입니다 · 쪽수에 따라 1~2분'); (async()=>{ let n=0; for(const o of xs){ try{ n+=await autoFind(o); }catch(e){} } toast(n?xs.length+'쪽에서 '+n+'군데를 가렸습니다. 빠진 곳이 없는지 확인하세요':'자동으로 찾지 못했습니다. 직접 가려 주세요'); render(); })(); }
-  else if(a==='drawon'){ st.an.draw=true; render(); }
-  else if(a==='drawoff'){ st.an.draw=false; render(); }
-  else if(a==='pdfpick'){ const r=st.an.pend; const list=parseRange(($('#pdf-range')||{}).value, r.pages); if(!list.length) return toast('쪽 번호를 확인해 주세요'); if(list.length>MAXIMG) return toast(`${MAXIMG}쪽 이하로 골라 주세요 (지금 ${list.length}쪽)`); closeModal(); toast(list.length+'쪽을 사진으로 바꾸는 중입니다'); renderPages(r.pdf, list).then(xs=>{ st.an.imgs.push(...xs); st.an.pend=null; toast(`${r.pages}쪽 중 ${list.length}쪽을 올렸습니다`); render(); }).catch(()=>toast('PDF를 읽지 못했습니다')); }
-  else if(a==='pdfraw'){ const r=st.an.pend; st.an.pdfs=st.an.pdfs||[]; st.an.pdfs.push({file:r.file, name:r.file.name, pages:r.pages}); st.an.pend=null; closeModal(); toast('PDF 원본을 올렸습니다 · [가리지 않고 바로 AI에 보내기]를 누르세요'); render(); }
+  else if(a==='hardreload'){ toast('최신 버전을 받는 중입니다'); (async()=>{ try{ const ks=await caches.keys(); await Promise.all(ks.filter(k=>k.startsWith('mymanager-')).map(k=>caches.delete(k))); const r=await navigator.serviceWorker.getRegistration(); if(r) await r.update(); }catch(e){} location.reload(); })(); }
+  else if(a==='pdfpick'){ const r=st.an.pend; const list=parseRange(($('#pdf-range')||{}).value, r.pages); if(!list.length) return toast('쪽 번호를 확인해 주세요'); if(list.length>MAXIMG) return toast(`${MAXIMG}쪽 이하로 골라 주세요 (지금 ${list.length}쪽)`); closeModal(); busyOn('PDF 불러오는 중', list.length+'쪽'); const first=!st.an.imgs.length; renderPages(r.pdf, list).then(xs=>{ busyOff(); st.an.imgs.push(...xs); st.an.pend=null; toast(`${r.pages}쪽 중 ${list.length}쪽을 올렸습니다`); render(); if(first && !st.an.text) classifyImg(xs[0]); }).catch(()=>{ busyOff(); toast('PDF를 읽지 못했습니다'); }); }
+  else if(a==='pdfraw'){ const r=st.an.pend; st.an.pdfs=st.an.pdfs||[]; st.an.pdfs.push({file:r.file, name:r.file.name, pages:r.pages}); st.an.pend=null; closeModal(); toast('PDF 원본을 올렸습니다 · [가리지 않고 바로 AI에 보내기]를 누르세요'); render(); if(!st.an.text && !st.an.imgs.length) renderPages(r.pdf,[1]).then(xs=>classifyImg(xs[0])).catch(()=>{}); }
   else if(a==='pdfcancel'){ st.an.pend=null; closeModal(); }
   else if(a==='ansend'){ st.an.noMask=false; if((st.an.pdfs||[]).some(x=>!x.text)) toast('원본으로 올린 PDF는 가린 전송에서 빠집니다'); sendMain(); }
   else if(a==='nomask'){ readAn(); if(!st.an.imgs.length && !st.an.text && !(st.an.pdfs||[]).length) return toast('사진이나 글을 먼저 올려 주세요'); modal(`<b>가리지 않고 보낼까요?</b><p class="small" style="line-height:1.6">사진과 글이 <b>원본 그대로</b> AI 앱으로 갑니다. 이름·주민번호·계좌·주소가 있으면 AI 앱의 대화 기록에 남을 수 있습니다. 개인정보가 없는 서류에만 쓰세요.</p><div class="small" style="margin:4px 0 6px">보낼 AI 앱</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${AIS_ID.map(k=>`<button class="btn ${keys.main===k?'':'ghost'}" data-nomaskto="${k}">${AIS[k].n}</button>`).join('')}</div><button class="btn ghost" data-act="mclose" style="margin-top:8px">취소 · 가리고 보내기</button>`); }
@@ -911,7 +959,7 @@ document.addEventListener('change', e=>{
   const t=e.target;
   if(t.id==='an-cam'||t.id==='an-cam2'||t.id==='an-file'){ readAn(); const fs=[...t.files]; addFiles(fs).catch(()=>toast('파일을 읽지 못했습니다. 사진(JPG·PNG)이나 PDF인지 확인하세요')); return; }
   if(t.id==='att-add' && t.files[0]){ fileToImg(t.files[0]).then(o=>{ st.an=AN0(); st.an.imgs=[o]; st.an.step='blur'; st.an.attachTo=st.id; toast('가릴 곳을 표시한 뒤 저장하세요'); st.tab='ai'; go('an'); }); return; }
-  if(t.id==='an-hint'){ st.an.hint=t.value; return; }
+  if(t.id==='an-hint'){ st.an.hint=t.value; st.an.autoSet=false; st.an.autoNote=t.value==='auto'?'':'직접 고른 서류 종류: '+R(t.value).name; return; }
   if(t.id==='an-served'){ st.an.res.servedDate=t.value; render(); return; }
   if(t.id==='an-dl'){ st.an.dl=t.value; render(); return; }
   if(/^k-/.test(t.id)){ const f=t.id.slice(2); keys[f]= t.type==='checkbox'?t.checked:t.value.trim(); save(); toast('저장했습니다'); return; }
@@ -933,7 +981,8 @@ document.addEventListener('submit', async e=>{
 });
 $('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
 
-if('serviceWorker' in navigator && location.protocol==='https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.includes('claudeusercontent')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator && location.protocol==='https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.includes('claudeusercontent')) { navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') reg.update().catch(()=>{}); }); }).catch(()=>{});
+  let reloaded=false; const hadCtl=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtl && !reloaded && !st.an.imgs.length){ reloaded=true; location.reload(); } }); }
 render();
 setTimeout(autoInstall, 700);
 window.__mm = {calc, R, HOL, off, st, get cases(){return cases;}};
