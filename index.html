@@ -45,7 +45,7 @@ main{flex:1;padding:0 0 96px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:12px 12px 0;scrollbar-width:none}
 .chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid #C5CBD6;background:#fff;font-size:13px}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:4}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:4}
 .tabs button{border:0;background:none;min-height:60px;font-size:11.5px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .tabs button[aria-current=page]{color:var(--navy);font-weight:700}
 .fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(76px + env(safe-area-inset-bottom));z-index:4;height:54px;padding:0 20px;border-radius:27px;border:0;background:var(--navy);color:#fff;font-weight:700;box-shadow:0 8px 20px rgba(20,33,61,.3);display:flex;align-items:center;gap:6px}
@@ -65,24 +65,41 @@ main{flex:1;padding:0 0 96px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .modal{position:fixed;inset:0;background:rgba(20,33,61,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
 .modal.on{display:flex}
+#coach{position:fixed;inset:0;z-index:30;display:none}
+#coach.on{display:block}
+#coach .hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(15,25,45,.72);transition:all .25s;pointer-events:none}
+#coach .bub{position:fixed;left:12px;right:12px;max-width:520px;margin:0 auto;background:#fff;border-radius:14px;padding:14px 14px 12px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+#coach .bub b{display:block;font-size:15.5px;margin-bottom:4px;color:var(--navy)}
+#coach .bub p{margin:0;font-size:14px;line-height:1.55;color:var(--ink)}
+#coach .bub .row{margin-top:12px}
+.help details{border-top:1px solid #EEF0F3;padding:10px 0}
+.help details:first-of-type{border-top:0}
+.help summary{font-weight:700;font-size:14.5px;cursor:pointer;min-height:28px;display:flex;align-items:center}
+.help details p,.help details li{font-size:13.5px;line-height:1.6;color:#3A4352}
+.help ol,.help ul{padding-left:18px;margin:6px 0 0}
 .modal>div{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
 #shield{position:fixed;inset:0;background:var(--navy);z-index:20;display:none;align-items:center;justify-content:center;color:#fff;font-weight:700}
 body.hid #shield{display:flex}
 .lock{min-height:100dvh;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}
 .lock input{width:220px;min-height:54px;border-radius:12px;border:0;text-align:center;font-size:24px;letter-spacing:8px;color:var(--ink)}
+.inst{margin:12px 12px 0;border-radius:14px;padding:14px;background:#fff;border:2px solid var(--navy);display:flex;flex-direction:column;gap:10px}
+.inst b{font-size:15px}
+.tabs .mid span{width:48px;height:48px;border-radius:24px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;margin-top:-22px;box-shadow:0 6px 14px rgba(20,33,61,.3)}
+.tabs .mid[aria-current=page] span{background:#14213D}
 pre.tpl{white-space:pre-wrap;font:13px/1.7 inherit;background:#F4F5F7;border-radius:10px;padding:12px;margin:8px 0 0;max-height:320px;overflow:auto}
 </style>
 <div class="app">
   <div id="view"></div>
   <nav class="tabs" aria-label="메뉴">
-    <button data-tab="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>기한</button>
+    <button data-tab="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>홈</button>
     <button data-tab="list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>사건대장</button>
-    <button data-tab="tpl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/></svg>서식·규칙</button>
+    <button data-tab="ai" class="mid"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>분석</button>
+    <button data-tab="tpl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 13l2 2 4-4"/></svg>판단·서식</button>
     <button data-tab="set"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>설정</button>
   </nav>
   <div id="shield">나의매니저</div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <div class="modal" id="modal" role="dialog" aria-modal="true"><div id="mbody"></div></div>
+  <div id="coach" role="dialog" aria-modal="true" aria-label="사용법 안내"><div class="hole"></div><div class="bub"></div></div><div class="modal" id="modal" role="dialog" aria-modal="true"><div id="mbody"></div></div>
 </div>
 
 <script>
@@ -153,6 +170,9 @@ const ls = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return nul
 let prefs = {calPrivate:true, maskList:true, lockAfter:60};
 try { Object.assign(prefs, JSON.parse(ls.get(PKEY)||'{}')); } catch(e){}
 const savePrefs = () => ls.set(PKEY, JSON.stringify(prefs));
+let keys = {main:'claude', cross:true, usePast:true, maskWords:''};
+const pack = () => ({v:2, cases, keys});
+const unpack = o => { if(Array.isArray(o)) cases=o; else { cases=(o&&o.cases)||[]; Object.assign(keys,(o&&o.keys)||{}); } ['claude','openai','cm','om'].forEach(k=>delete keys[k]); if(!['claude','gpt','gemini'].includes(keys.main)) keys.main='claude'; };
 let cases = [], key = null, locked = false, fails = 0, waitUntil = 0;
 const te = new TextEncoder(), td = new TextDecoder();
 const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
@@ -169,20 +189,20 @@ async function seal(obj, k, salt){
 async function unseal(box, k){ return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:ub(box.iv)}, k, ub(box.ct)))); }
 let salt = null;
 if (ls.get(EKEY)) { locked = true; try { salt = ub(JSON.parse(ls.get(EKEY)).salt); } catch(e){} }
-else { try { cases = JSON.parse(ls.get(KEY)||'[]'); } catch(e){ cases = []; } }
+else { try { unpack(JSON.parse(ls.get(KEY)||'[]')); } catch(e){ cases = []; } }
 let saving = Promise.resolve();
 const save = () => {
-  if (key) { saving = saving.then(()=>seal(cases, key, salt)).then(b=>{ if(!ls.set(EKEY, JSON.stringify(b))) toast('저장 공간이 막혀 있습니다. 백업을 받아 두세요.'); }); }
-  else if (!ls.set(KEY, JSON.stringify(cases))) toast('이 브라우저에는 저장되지 않습니다. 설정에서 백업을 받아 두세요.');
+  if (key) { saving = saving.then(()=>seal(pack(), key, salt)).then(b=>{ if(!ls.set(EKEY, JSON.stringify(b))) toast('저장 공간이 막혀 있습니다. 백업을 받아 두세요.'); }); }
+  else if (!ls.set(KEY, JSON.stringify(pack()))) toast('이 브라우저에는 저장되지 않습니다. 설정에서 백업을 받아 두세요.');
 };
 async function enableLock(pin){
   salt = crypto.getRandomValues(new Uint8Array(16)); key = await derive(pin, salt);
-  ls.set(EKEY, JSON.stringify(await seal(cases, key, salt))); ls.del(KEY);
+  ls.set(EKEY, JSON.stringify(await seal(pack(), key, salt))); ls.del(KEY); await reencryptAll();
 }
-async function disableLock(){ ls.set(KEY, JSON.stringify(cases)); ls.del(EKEY); key = null; salt = null; }
+async function disableLock(){ let xs=[]; try{ xs=await IDB.all(); for(const r of xs) r.plain=await unpackFile(r); }catch(e){} ls.set(KEY, JSON.stringify(pack())); ls.del(EKEY); key = null; salt = null; for(const r of xs){ if(r.plain!=null) await IDB.put({id:r.id,caseId:r.caseId,name:r.name,at:r.at,enc:false,data:r.plain}); } }
 async function unlock(pin){
   if (Date.now() < waitUntil) { toast(Math.ceil((waitUntil-Date.now())/1000)+'초 뒤에 다시 시도하세요'); return; }
-  try { const box = JSON.parse(ls.get(EKEY)); const k = await derive(pin, ub(box.salt)); cases = await unseal(box, k); key = k; salt = ub(box.salt); locked = false; fails = 0; render(); }
+  try { const box = JSON.parse(ls.get(EKEY)); const k = await derive(pin, ub(box.salt)); unpack(await unseal(box, k)); key = k; salt = ub(box.salt); locked = false; fails = 0; render(); maybeTour(); }
   catch(e){ fails++; if (fails >= 5) { waitUntil = Date.now()+30000; fails = 0; toast('5번 틀렸습니다. 30초 뒤에 다시 시도하세요'); } else toast('PIN이 맞지 않습니다'); const i=document.getElementById('pin'); if(i){ i.value=''; i.focus(); } }
 }
 function lockNow(){ if (!ls.get(EKEY)) return; cases = []; key = null; locked = true; closeModal(); render(); }
@@ -199,6 +219,9 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let tt; const toast = t => { const e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove('on'),2200); };
 const back = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const ICAM='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const IFILE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/></svg>';
+const ITXT='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 9h6M9 13h6"/></svg>';
 const tone = n => n==null?'gry':n<0?'red':n<=3?'red':n<=7?'amb':'blu';
 
 const mask = s => prefs.maskList ? String(s||'').replace(/([가-힣])[가-힣]{1,3}(?=\s|$|[^가-힣])/g,(m,a)=>a+'○'.repeat(m.length-1)) : s;
@@ -216,19 +239,102 @@ const V = {
     const open = cases.filter(c=>!c.done && due(c)).sort((a,b)=>due(a)<due(b)?-1:1);
     const nodue = cases.filter(c=>!c.done && !due(c));
     const urgent = open.filter(c=>diff(due(c))<=3);
-    return `<header class="top"><small>나의매니저 · 내 법무 기한</small><h1>${kd(today())}</h1></header>
+    const STG = {debt:['독촉','지급명령·소송','집행','상각'], civil:['접수·사실확인','책임 판단','회신·조정'], exec:['결정문 분석','진술최고','지급·공탁','종료·해제'], suit:['소장·결정 분석','답변·이의','기일','종결']};
+    const card = k => { const xs=open.filter(c=>c.cat===k).concat(nodue.filter(c=>c.cat===k)); const first=xs.find(c=>due(c)); const n=first?diff(due(first)):null;
+      return `<button class="case" data-gocat="${k}" style="--c:${CAT[k][1]};border-left:0;border-top:4px solid ${CAT[k][1]}">
+        <div class="row"><b style="font-size:16px;margin:0">${CAT[k][0]}</b>${first?`<span class="pill ${tone(n)}">${dlabel(n)}</span>`:`<span class="pill gry">${xs.length}건</span>`}</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:8px">${STG[k].map(s=>`<span class="pill gry" style="font-weight:500">${s}</span>`).join('')}</div>
+        <div class="small" style="margin-top:6px">진행 ${xs.length}건${first?' · 가장 급한 건 '+esc(first.title):''}</div></button>`; };
+    return `<header class="top"><small>나의매니저 · 내 법무 업무</small><h1>${kd(today())}</h1>
+      <button class="btn" data-act="toan" style="margin-top:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4)">${ICAM} 서류 촬영·파일 올려서 분석</button></header>
+    ${installCard()}
     ${urgent.length?`<div class="banner"><b>급한 기한 ${urgent.length}건</b> · ${urgent.slice(0,3).map(c=>esc(c.title)+' '+dlabel(diff(due(c)))).join(', ')}</div>`:''}
     ${nodue.length?`<div class="banner" style="background:#FFF4E5;border-color:#F2C98A;color:#6B4A1E"><b>기한을 정하지 않은 사건 ${nodue.length}건</b> · 눌러서 날짜를 넣어 주세요</div>`:''}
-    ${open.length||nodue.length ? `<div style="padding:14px 16px 0" class="small">다가오는 순서</div>`+[...open,...nodue].map(caseCard).join('') :
-      `<div class="empty"><p style="font-size:16px;color:var(--ink);font-weight:700;margin:0 0 6px">등록된 기한이 없습니다</p><p style="margin:0 0 16px">받은 서류를 등록하면 기한을 계산해 드립니다.</p><button class="btn ghost" data-act="sample" style="max-width:240px;margin:0 auto">예시 사건 3건 넣어 보기</button></div>`}`;
+    <div style="padding:16px 16px 0" class="row"><b style="font-size:15px">4대 업무</b></div>
+    ${['debt','civil','exec','suit'].map(card).join('')}
+    <div style="padding:16px 16px 0" class="row"><b style="font-size:15px">다가오는 기한</b>${open.length>5?'<button class="chip" data-tab="list">전체 보기</button>':''}</div>
+    ${open.length||nodue.length ? [...open.slice(0,5),...nodue].map(caseCard).join('') :
+      `<div class="empty"><p style="margin:0 0 14px">등록된 기한이 없습니다. 서류를 올리거나 직접 등록하세요.</p><button class="btn ghost" data-act="sample" style="max-width:240px;margin:0 auto">예시 사건 3건 넣어 보기</button></div>`}`;
+  },
+  an(){
+    const A = st.an;
+    const hint = `<label class="field">서류 종류<select id="an-hint"><option value="auto">자동 판별</option>${RULES.map(r=>`<option value="${r.id}" ${A.hint===r.id?'selected':''}>${r.name}</option>`).join('')}</select></label>`;
+    if (A.step==='cap') return `<div class="bar"><h2 style="padding-left:12px">서류 분석</h2>${A.imgs.length||A.text?'<button class="chip" data-act="anreset" style="margin-right:8px">새로</button>':''}</div>
+      <div class="card"><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <label class="btn" style="flex-direction:column;min-height:84px;gap:4px;cursor:pointer">${ICAM}촬영<input type="file" accept="image/*" capture="environment" id="an-cam" style="display:none"></label>
+        <label class="btn ghost" style="flex-direction:column;min-height:84px;gap:4px;cursor:pointer">${IFILE}사진·파일<input type="file" accept="image/*" multiple id="an-file" style="display:none"></label>
+        <button class="btn ghost" data-act="antext" style="flex-direction:column;min-height:84px;gap:4px">${ITXT}붙여넣기</button></div>
+        <div class="small" style="margin-top:8px;text-align:center">결정문·명령·통지서·소장·민원서 · 모니터 화면 촬영 가능 · PDF는 화면을 캡처해서 올려 주세요</div></div>
+      ${A.imgs.length?`<div class="card"><h3>올린 사진 ${A.imgs.length}장</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${A.imgs.map((o,i)=>`<div style="position:relative"><img src="${o.src}" alt="올린 사진 ${i+1}" style="width:84px;height:108px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><button class="ib" data-delimg="${i}" aria-label="사진 ${i+1} 빼기" style="position:absolute;top:-10px;right:-10px;width:32px;height:32px;background:#fff;border:1px solid var(--line);border-radius:50%">✕</button></div>`).join('')}</div></div>`:''}
+      ${A.showText||A.text?`<div class="card"><label class="field" style="margin-top:0">붙여 넣은 내용<textarea id="an-text" rows="6" autocomplete="off" placeholder="서류 내용을 붙여 넣으세요">${esc(A.text)}</textarea></label></div>`:''}
+      <div class="card">${hint}</div>
+      <div style="padding:16px 12px 0"><button class="btn" data-act="anblur">다음 · 개인정보 가리기</button></div>`;
+    if (A.step==='blur') return `<div class="bar"><button class="ib" data-act="anback" aria-label="뒤로">${back}</button><h2>개인정보 가리기</h2></div>
+      ${A.err?`<div class="banner"><b>분석하지 못했습니다</b> · ${esc(A.err)}</div>`:''}
+      <div class="card" style="background:#E8F3EE"><b style="color:var(--grn);font-size:13.5px">AI로 보내기 전에 휴대폰 안에서 가립니다</b><div class="small" style="color:#2B4A3F">이름·주민번호·계좌·주소·연락처를 가리세요. 자동 찾기도 이 기기 안에서 글자를 읽습니다. 원본 사진은 밖으로 나가지 않습니다.</div></div>
+      ${A.imgs.map((o,i)=>`<div class="card"><div class="row"><b style="font-size:14px">사진 ${i+1} · 가린 곳 ${o.rects.length}개</b><span style="display:flex;gap:6px"><button class="chip" data-auto="${i}">자동 찾기</button><button class="chip" data-undo="${i}" ${o.rects.length?'':'disabled'}>되돌리기</button></span></div>
+        <canvas data-ci="${i}" style="width:100%;height:auto;margin-top:8px;border-radius:8px;touch-action:none;background:#eee" aria-label="사진 ${i+1}. 손가락으로 끌어서 가릴 곳을 표시"></canvas>
+        <div class="small" style="margin-top:6px">가릴 곳을 손가락으로 대각선으로 끌어 네모를 그리세요.</div></div>`).join('')}
+      ${A.imgs.length?`<div style="padding:10px 12px 0"><button class="btn ghost" data-act="peek">${A.peek?'다시 가리기':'잠깐 원본 보기'}</button></div>`:''}
+      ${A.text?`<div class="card"><h3>AI가 받는 글</h3><pre class="tpl">${esc(maskText(A.text))}</pre><div class="small" style="margin-top:6px">이름은 [인물1]처럼 바뀌어 전달됩니다.</div></div>`:''}
+      ${A.attachTo?`<div style="padding:16px 12px 0"><button class="btn" data-act="attsave">가린 사진을 사건에 저장</button></div>`:`<div class="card"><h3>어느 AI 앱으로 분석할까요?</h3>${aiPick('main')}<div class="small" style="margin-top:6px">쓰고 계신 구독(또는 무료)으로 분석합니다. API 요금은 없습니다.</div></div>
+      <div style="padding:16px 12px 0"><button class="btn" data-act="ansend">가린 상태로 ${AIS[keys.main].n}에 보내기</button></div>`}`;
+    if (A.step==='send'){ const ai=AIS[A.ai||keys.main]; return `<div class="bar"><button class="ib" data-act="anback" aria-label="뒤로">${back}</button><h2>${ai.n}에서 분석</h2></div>
+      ${A.err?`<div class="banner"><b>결과를 읽지 못했습니다</b> · ${esc(A.err)}</div>`:''}
+      <div class="card"><h3>1. ${ai.n} 앱에 보내기</h3><ol class="small" style="margin:4px 0 0;padding-left:18px;line-height:1.7"><li>아래 버튼을 누르고 공유 목록에서 <b>${ai.n}</b>를 고르세요.</li><li>${ai.n}에서 가린 사진과 요청문이 들어갔는지 보고 보내세요. 요청문이 빠졌으면 입력칸을 길게 눌러 <b>붙여넣기</b> 하세요(이미 복사해 두었습니다).</li><li>${ai.tip}</li></ol>
+        <button class="btn" data-act="reshare" style="margin-top:10px">${ai.n}에 다시 보내기</button>
+        ${A.imgs.length?`<button class="btn ghost" data-act="savemasked" style="margin-top:8px">공유가 안 되면 · 가린 사진 보기</button>`:''}</div>
+      <div class="card"><h3>2. 받은 답 붙여넣기</h3><div class="small">${ai.n}의 답을 길게 눌러 전체 복사한 뒤 붙여 넣으세요. { 로 시작하는 결과가 들어 있으면 됩니다.</div>
+        <textarea id="an-paste" rows="6" autocomplete="off" style="width:100%;margin-top:8px" placeholder="여기에 붙여넣기">${esc(A.paste||'')}</textarea>
+        <button class="btn" data-act="anpaste" style="margin-top:10px">결과 불러오기</button></div>`; }
+    const x=A.res, r=R(x.docType), k=r.n&&x.servedDate?calc(r,x.servedDate):null, d=k?k.rec:A.dl, n=d?diff(d):null, C=A.chk||{};
+    return `<div class="bar"><button class="ib" data-act="anback" aria-label="뒤로">${back}</button><h2>분석 결과</h2><button class="chip" data-act="anreset" style="margin-right:8px">새로</button></div>
+      <div class="card"><div class="row"><span class="pill blu">${esc(x.docName||r.name)}</span><span class="small">${esc(x.court||'')}</span></div><p style="margin:10px 0 0">${esc(x.summary||'')}</p>
+        ${x.confidence==='low'?'<div class="small" style="color:var(--amb);margin-top:6px">AI가 확신이 낮다고 했습니다. 원문과 꼭 대조하세요.</div>':''}</div>
+      ${!keys.usePast?'':simCard(similar({text:[x.title,x.summary,x.recommendation,(x.facts||[]).map(f=>f.value).join(' ')].join(' '), rule:x.docType, cat:x.category}, null), {redraft:true, empty:cases.length>0})}
+      <div class="card" style="border:2px solid ${n!=null&&n<=7?'#F1B4AE':'#D6DFEC'}"><div class="row"><b>${esc(r.name)} <span class="pill blu">${r.n?(r.n%7===0&&r.n<30?r.n/7+'주':r.n+'일'):'직접'} 기한</span></b>${d?`<span class="pill ${tone(n)}">${dlabel(n)}</span>`:''}</div>
+        ${k?`<dl class="kv" style="margin-top:8px"><dt>${esc(r.base)}</dt><dd>${kd(x.servedDate)}</dd><dt>만료일</dt><dd>${kd(k.exp)}</dd><dt>권장 제출일</dt><dd style="color:var(--red)">${kd(k.rec)}</dd></dl><div class="small" style="margin-top:6px">${esc(r.law)} · 기한은 AI가 아니라 앱 규칙으로 계산했습니다. 송달일이 맞는지 서류로 확인하세요.</div>`:
+        r.n?`<label class="field">${esc(r.base)} (서류에서 못 읽음)<input type="date" id="an-served"></label>`:
+        `<label class="field">기한 (${esc(r.base)})<input type="date" id="an-dl" value="${esc(A.dl)}"></label><div class="small" style="margin-top:4px">${x.statedDeadline?'서류에 적힌 기한을 넣어 두었습니다.':'법정 기한이 없는 서류입니다. 날짜를 직접 정하세요.'}</div>`}</div>
+      ${(x.facts||[]).length?`<div class="card"><h3>추출한 항목</h3><dl class="kv">${x.facts.map(f=>`<dt>${esc(f.label)}</dt><dd style="font-weight:500">${esc(f.value)}</dd>`).join('')}</dl></div>`:''}
+      ${(x.claims||[]).length?`<div class="card"><h3>상대방 주장 vs 자료</h3>${x.claims.map((c,i)=>`<div style="padding:6px 0;${i?'border-top:1px solid #EEF0F3':''}"><div style="font-size:14px">${esc(c.claim)}</div><div class="small" style="color:${/확인 필요/.test(c.evidence)?'var(--amb)':'var(--grn)'};font-weight:700">${esc(c.evidence)}</div></div>`).join('')}</div>`:''}
+      ${(x.todo||[]).length?`<div class="card"><h3>지금 할 일</h3>${x.todo.map(t=>`<label class="chk"><input type="checkbox">${esc(t)}</label>`).join('')}</div>`:''}
+      <div class="card" style="background:#EEF2F8"><div class="row"><b style="font-size:13.5px">AI 교차 검토</b>${!C.by?'<span class="pill gry">아직 안 함</span>':C.agree?'<span class="pill grn">결론 일치</span>':'<span class="pill red">차이 있음</span>'}</div>
+        ${C.by?`${(C.diffs||[]).map(f=>`<div style="margin-top:8px;font-size:13px"><b>${esc(f.field)}</b> · ${esc(AIS[A.ai||keys.main].n)}: ${esc(f.claude)} / ${esc(AIS[C.by].n)}: ${esc(f.gpt)}<div class="small">${esc(f.comment||'')}</div></div>`).join('')}<div class="small" style="margin-top:6px">${esc(C.note||'')} (검토: ${esc(AIS[C.by].n)})</div>`:
+        keys.cross?`<div class="small" style="margin-top:4px">다른 AI에게 같은 자료와 이 결과를 보내 한 번 더 확인합니다.</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px">${AIS_ID.filter(k=>k!==(A.ai||keys.main)).map(k=>`<button class="btn ghost" data-chk="${k}">${AIS[k].n}로 검토</button>`).join('')}</div>
+        ${A.chkBy?`<textarea id="an-chkpaste" rows="4" autocomplete="off" style="width:100%;margin-top:8px" placeholder="${AIS[A.chkBy].n}의 답을 붙여 넣으세요"></textarea><button class="btn" data-act="chkpaste" style="margin-top:8px">검토 결과 불러오기</button>`:''}`:'<div class="small">설정에서 교차 검토를 켜면 다른 AI로 한 번 더 확인할 수 있습니다.</div>'}
+        <div class="small" style="margin-top:6px">AI에는 가린 내용만 보냈습니다.</div></div>
+      <div class="card" style="border:2px solid var(--navy)"><h3>추천 대응 <span class="small" style="font-weight:400">· 최종 판단은 직접</span></h3><div style="font-size:14px">${esc(x.recommendation||'')}</div>${x.alternative?`<div class="small" style="margin-top:8px"><b>대안</b> ${esc(x.alternative)}</div>`:''}</div>
+      <div class="card"><h3>근거</h3>${[r.law,...(x.laws||[])].filter((v,i,a)=>v&&a.indexOf(v)===i).map(l=>`<div class="small" style="padding:3px 0;color:var(--ink)">${esc(l)}</div>`).join('')}
+        ${(x.cases||[]).map(c=>{ const no=(String(c).match(/\d{2,4}[가-힣]{1,3}\d+/)||[''])[0]; return `<div class="row" style="padding:6px 0;border-top:1px solid #EEF0F3"><span style="font-size:13px">${esc(c)}</span>${no?`<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--navy)" href="https://law.go.kr/LSW/precInfoP.do?mode=0&evtNo=${encodeURIComponent(no)}" target="_blank" rel="noopener">원문 확인</a>`:''}</div>`; }).join('')}
+        ${(x.cases||[]).length?'<div class="small" style="margin-top:6px;color:var(--amb)">AI가 말한 판례는 원문 확인 전에는 인용하지 마세요.</div>':''}</div>
+      ${(x.unclear||[]).length?`<div class="card"><h3>확인이 필요한 부분</h3>${x.unclear.map(u=>`<div class="small">· ${esc(u)}</div>`).join('')}</div>`:''}
+      <div class="card"><h3>${esc(x.draftTitle||'초안')}${A.redrafted?' <span class="pill grn">과거 사례 반영</span>':''}</h3><textarea id="an-draft" rows="12" autocomplete="off" style="width:100%;border:1px solid #C5CBD6;border-radius:10px;padding:10px;font-size:15px;line-height:1.6">${esc(A.draft)}</textarea>
+        <div class="small" style="margin-top:4px">[인물1] 같은 표시와 ○○ 빈칸을 직접 채우세요.</div><button class="btn ghost" data-act="copydraft" style="margin-top:8px">초안 복사</button></div>
+      <div style="padding:16px 12px 0"><button class="btn" data-act="ansave">사건으로 저장 (기한·알림·가린 사진 포함)</button></div>`;
+  },
+  tree(){
+    const T=TREES[st.tr.id], P=st.tr.path, cur=st.tr.cur;
+    const done = P.map(p=>`<div class="row" style="background:#fff;border-radius:10px;padding:10px 12px;margin:8px 12px 0;font-size:13.5px"><span>${esc(T.nodes[p.n].q)}</span><b style="color:${p.a?'var(--grn)':'var(--amb)'};flex:none">${p.a?'예':'아니오'}</b></div>`).join('');
+    const head = `<div class="bar"><button class="ib" data-act="treeback" aria-label="뒤로">${back}</button><h2>${esc(T.title)}</h2></div>`;
+    if (T.nodes[cur]) { const N=T.nodes[cur], total=Object.keys(T.nodes).length;
+      return head+`<div style="padding:12px 16px 0" class="small">질문 ${P.length+1} / 최대 ${total}</div>${done}
+      <div class="card" style="border:2px solid var(--navy)"><h3 style="font-size:18px;line-height:1.45">${esc(N.q)}</h3><div class="small" style="background:#F4F5F7;border-radius:10px;padding:10px;margin:8px 0 12px">${esc(N.h)}</div>
+        <div style="display:grid;gap:8px"><button class="btn" data-ans="1">예</button><button class="btn ghost" data-ans="0">아니오</button></div></div>`; }
+    const Z=T.res[cur], col={grn:['#E8F3EE','#A9D3C0','var(--grn)'],amb:['#FFF4E5','#F2C98A','var(--amb)'],red:['#FDECEA','#F1B4AE','var(--red)'],blu:['#EEF2F8','#D6DFEC','var(--navy)']}[Z.t];
+    return head+done+`<div class="card" style="background:${col[0]};border:1px solid ${col[1]}"><span class="pill" style="background:${col[2]};color:#fff">결론</span><h3 style="font-size:19px;margin:8px 0 6px;color:${col[2]}">${esc(Z.h)}</h3><div style="font-size:14px">${esc(Z.b)}</div></div>
+      ${Z.c?`<div class="card"><h3>확인 체크리스트</h3>${Z.c.map(x=>`<label class="chk"><input type="checkbox">${esc(x)}</label>`).join('')}</div>`:''}
+      ${Z.k?`<div class="card" style="background:#FFF4E5;border:1px solid #F2C98A"><h3 style="color:var(--amb)">판단이 틀렸을 때</h3><div style="font-size:13.5px;color:#6B4A1E">${esc(Z.k)}</div></div>`:''}
+      ${Z.l?`<div class="card"><h3>근거</h3>${Z.l.map(l=>{ const no=(l.match(/\d{4}[가-힣]{1,3}\d+/)||[''])[0]; return `<div class="row" style="padding:4px 0"><span class="small" style="color:var(--ink)">${esc(l)}</span>${no?`<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--navy)" href="https://law.go.kr/LSW/precInfoP.do?mode=0&evtNo=${encodeURIComponent(no)}" target="_blank" rel="noopener">원문</a>`:''}</div>`; }).join('')}</div>`:''}
+      <div style="padding:16px 12px 0;display:grid;gap:8px">${Z.tp!=null?`<button class="btn ghost" data-tpl="${Z.tp}">관련 서식 보기</button>`:''}<button class="btn ghost" data-act="treecopy">판단 내용 복사</button><button class="btn" data-act="treesave">사건대장에 기록</button></div>`;
   },
   list(){
     let xs = cases.filter(c=> st.f==='all' || (st.f==='open'?!c.done:c.done));
     if(st.cat!=='all') xs = xs.filter(c=>c.cat===st.cat);
-    if(st.q) xs = xs.filter(c=>(c.title+c.no+c.party+c.memo).includes(st.q));
+    if(st.q) xs = xs.filter(c=>[c.title,c.no,c.party,c.memo,c.outcome,c.draft].join(' ').includes(st.q));
     xs.sort((a,b)=>(due(a)||'9')<(due(b)||'9')?-1:1);
     return `<div class="bar"><h2 style="padding-left:12px">사건대장</h2><span class="small" style="padding-right:8px">${xs.length}건</span></div>
-    <div style="padding:12px 12px 0"><input type="search" autocomplete="off" id="q" value="${esc(st.q)}" placeholder="제목·사건번호·상대방 검색" aria-label="검색" style="width:100%;min-height:46px;border:1px solid #C5CBD6;border-radius:10px;padding:0 12px;font-size:16px"></div>
+    <div style="padding:12px 12px 0"><input type="search" autocomplete="off" id="q" value="${esc(st.q)}" placeholder="제목·사건번호·상대방·처리 내용 검색" aria-label="검색" style="width:100%;min-height:46px;border:1px solid #C5CBD6;border-radius:10px;padding:0 12px;font-size:16px"></div>
     <div class="chips">${[['open','진행'],['done','완료'],['all','전체']].map(x=>`<button class="chip" data-f="${x[0]}" aria-pressed="${st.f===x[0]}">${x[1]}</button>`).join('')}<span style="width:8px;flex:none"></span>${[['all','모든 범주'],...Object.entries(CAT).map(([k,v])=>[k,v[0]])].map(x=>`<button class="chip" data-cat="${x[0]}" aria-pressed="${st.cat===x[0]}">${x[1]}</button>`).join('')}</div>
     ${xs.length?xs.map(caseCard).join(''):'<div class="empty">해당하는 사건이 없습니다.</div>'}`;
   },
@@ -277,6 +383,12 @@ const V = {
     </div>
     <div class="card"><dl class="kv">${[['사건번호',c.no],['법원·기관',c.court],['상대방',c.party]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd style="font-weight:500">${esc(x[1])}</dd>`).join('')||'<dt>정보</dt><dd style="font-weight:400" class="small">입력한 정보 없음</dd>'}</dl>
       ${c.memo?`<p style="margin:10px 0 0;white-space:pre-wrap;font-size:14px">${esc(c.memo)}</p>`:''}</div>
+    <div class="card"><h3>처리 결과·답변 기록 <span class="small" style="font-weight:400">· 다음 비슷한 사건 때 함께 보여 드립니다</span></h3><textarea id="c-outcome" rows="4" autocomplete="off" placeholder="예: 추심신고 확인 후 사전통지 발송, 12. 28. 해제 처리 · 채권자 이의 없음" style="width:100%;border:1px solid #C5CBD6;border-radius:10px;padding:10px;font-size:15px;line-height:1.6">${esc(c.outcome||'')}</textarea><button class="btn ghost" data-act="saveoutcome" style="margin-top:8px">기록 저장</button></div>
+    ${keys.usePast?simCard(similar({text:caseText(c), rule:c.rule, cat:c.cat}, c.id)):''}
+    ${c.ai?`<div class="card"><h3>AI 분석 메모</h3>${(c.ai.todo||[]).map(t=>`<label class="chk"><input type="checkbox">${esc(t)}</label>`).join('')}${(c.ai.laws||[]).length?`<div class="small" style="margin-top:6px">근거: ${c.ai.laws.map(esc).join(' · ')}</div>`:''}${c.ai.chk?`<div class="small" style="margin-top:6px">교차 검토: ${c.ai.chk.agree?'결론 일치':'차이 있음'} · ${esc(c.ai.chk.note||'')}</div>`:''}</div>`:''}
+    ${c.draft!==undefined?`<div class="card"><h3>${esc(c.draftTitle||'초안')}</h3><textarea id="c-draft" rows="10" autocomplete="off" style="width:100%;border:1px solid #C5CBD6;border-radius:10px;padding:10px;font-size:15px;line-height:1.6">${esc(c.draft)}</textarea><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px"><button class="btn ghost" data-act="copycdraft">복사</button><button class="btn" data-act="savedraft">초안 저장</button></div></div>`:''}
+    <div class="card"><h3>첨부 서류 <span class="small" style="font-weight:400">· 가림 처리된 사진${ls.get(EKEY)?' · 암호화 저장':''}</span></h3><div id="att" style="display:flex;gap:8px;flex-wrap:wrap"><span class="small">불러오는 중…</span></div>
+      <label class="btn ghost" style="margin-top:8px;cursor:pointer">사진 추가 (가린 뒤 저장)<input type="file" accept="image/*" id="att-add" style="display:none"></label></div>
     <div class="card"><h3>알림</h3><div class="small">${(c.pre||[]).sort((a,b)=>b-a).map(p=>p?'D-'+p:'당일').join(' · ')||'없음'} · 오전 9시</div>
       <button class="btn" data-act="ics" style="margin-top:10px" ${d?'':'disabled'}>휴대폰 캘린더에 알림 등록</button>
       <div class="small" style="margin-top:6px">일정 파일을 열면 캘린더 앱에 알림이 붙은 일정이 추가됩니다. 앱을 안 열어도 알림이 옵니다.</div></div>
@@ -286,13 +398,25 @@ const V = {
     <div style="padding:16px 12px 0;display:grid;gap:8px"><button class="btn ${c.done?'ghost':''}" data-act="toggle">${c.done?'다시 진행 중으로':'처리 완료로 표시'}</button><button class="btn warn" data-act="del">삭제</button></div>`;
   },
   tpl(){
-    return `<div class="bar"><h2 style="padding-left:12px">서식·기한 규칙</h2></div>
+    return `<div class="bar"><h2 style="padding-left:12px">판단·서식</h2></div>
+    <div class="card"><h3>판단 트리 <span class="small" style="font-weight:400">· 질문에 답하면 결론이 나옵니다</span></h3>${Object.entries(TREES).map(([k,T])=>`<button class="case" data-tree="${k}" style="width:100%;margin:8px 0 0;--c:#6B4FA0;background:#F4F5F7"><b>${T.title}</b><div class="small">${T.sub}</div></button>`).join('')}</div>
     ${TPL.map((t,i)=>`<div class="card"><div class="row"><b>${t[0]}</b><button class="chip" data-tpl="${i}">보기·복사</button></div><div class="small">${t[1]}</div></div>`).join('')}
     <div class="card"><h3>기한 자동 분류 규칙</h3>${RULES.map(r=>`<div class="row" style="padding:7px 0;border-top:1px solid #EEF0F3;align-items:flex-start"><span style="font-size:13.5px">${r.name}<span class="small" style="display:block">${r.base} · ${r.law}</span></span><span class="pill ${r.n?(r.n<30?'red':'amb'):'gry'}">${r.n?(r.n%7===0&&r.n<30?r.n/7+'주':r.n+'일'):'직접'}</span></div>`).join('')}
     <p class="small" style="margin:10px 0 0">송달 다음 날부터 세고, 말일이 토·일·공휴일이면 다음 날 만료(민법 제161조). 공휴일은 2026~2027년이 들어 있습니다.</p></div>`;
   },
   set(){
     return `<div class="bar"><h2 style="padding-left:12px">설정</h2></div>
+    <div class="card"><h3>앱 주소</h3><div style="font-size:14px;word-break:break-all;background:#F4F7FB;border-radius:8px;padding:10px 12px">${esc(APP_URL)}</div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px"><button class="btn ghost" data-act="copyurl">주소 복사</button><button class="btn ghost" data-act="shareurl">주소 보내기</button></div>
+      ${standalone()?'<div class="small" style="margin-top:6px">이미 앱으로 설치되어 있습니다.</div>':'<button class="btn" data-act="instsheet" style="margin-top:8px">이 휴대폰에 앱 설치</button>'}
+      <div class="small" style="margin-top:6px">이 주소를 휴대폰에서 열면 설치 안내가 바로 뜹니다. 받은 사람의 기록은 그 사람 휴대폰에만 따로 저장됩니다.</div></div>
+    <div class="card help"><div class="row"><h3 style="margin:0">사용법 · 기능 안내</h3><button class="chip" data-act="tour">화면 안내 다시 보기</button></div>${HELP.map(([h,b],i)=>`<details ${i===0?'open':''}><summary>${h}</summary>${b}</details>`).join('')}</div>
+    <div class="card"><h3>AI 분석 <span class="small" style="font-weight:400">· 쓰고 계신 AI 앱 구독으로 분석</span></h3>
+      <div class="small" style="margin:2px 0 8px">기본으로 보낼 AI 앱</div>${aiPick('main')}
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="k-cross" ${keys.cross?'checked':''}>결과를 다른 AI로 교차 검토하기</label>
+      <label class="chk"><input type="checkbox" id="k-usePast" ${keys.usePast?'checked':''}>비슷한 과거 사례를 찾아 함께 보여 주기</label>
+      <label class="field">항상 가릴 이름·회사명 <span class="small" style="font-weight:400">(쉼표로 구분 · 사건의 상대방 이름은 자동 포함)</span><textarea id="k-maskWords" rows="2" autocomplete="off" placeholder="예: 홍길동, ○○상사">${esc(keys.maskWords)}</textarea></label>
+      <div class="small" style="margin-top:8px;line-height:1.6">API 키는 필요 없습니다. 휴대폰에 Claude·ChatGPT·Gemini 앱을 설치하고 로그인해 두세요. 앱에는 가린 사진과 가린 글만 공유됩니다. AI 앱 쪽에 대화 기록을 남기지 않으려면 각 앱의 임시 채팅을 쓰세요.</div></div>
     <div class="card"><h3>보안</h3>
       <div class="row" style="min-height:44px"><span>앱 잠금 (PIN·암호화)</span>${ls.get(EKEY)?'<span class="pill grn">켜짐</span>':'<span class="pill gry">꺼짐</span>'}</div>
       ${ls.get(EKEY)?`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px"><button class="btn ghost" data-act="locknow">지금 잠그기</button><button class="btn ghost" data-act="lockoff">잠금 끄기</button></div>
@@ -305,7 +429,7 @@ const V = {
       <label class="btn ghost" style="cursor:pointer">백업 파일 불러오기<input type="file" id="imp" accept="application/json,.json" style="display:none"></label></div>
       <div class="small" style="margin-top:6px">휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니 가끔 백업 파일을 받아 두세요.</div></div>
     <div class="card"><h3>공휴일 정보</h3><div class="small">2026년·2027년 공휴일과 대체공휴일, 올해부터 공휴일이 된 노동절(5. 1.)·제헌절(7. 17.)이 반영돼 있습니다. 임시공휴일이 새로 생기면 앱을 갱신해야 합니다.</div></div>
-    <div class="card"><h3>이 앱에 대해</h3><div class="small">나의매니저 1차 버전 · 기한 계산, 수기 기한, 캘린더 알림, 사건대장, 서식. 서류 사진 분석(AI)은 2차에 들어갑니다. 계산된 기한은 참고용이니 중요한 기한은 서류 원문으로 한 번 더 확인하세요.</div></div>
+    <div class="card"><h3>이 앱에 대해</h3><div class="small">나의매니저 · 기한 계산·알림, 사건대장, 서류 사진 분석(Claude·ChatGPT·Gemini 앱으로 보내기), 교차 검토, 과거 사례, 판단 트리·서식. 계산된 기한은 참고용이니 중요한 기한은 서류 원문으로 한 번 더 확인하세요.</div></div>
     <div style="padding:16px 12px 0"><button class="btn warn" data-act="wipe">모든 데이터 지우기</button></div>`;
   }
 };
@@ -316,16 +440,292 @@ const TPL = [
   ['답변서 (기본형)','소장 송달 후 30일 안에 · 청구기각을 구하는 기본 틀','답 변 서\n\n사건  2026가단○○○○ ○○○\n원고  ○○○\n피고  ○○○\n\n청구취지에 대한 답변\n1. 원고의 청구를 기각한다.\n2. 소송비용은 원고가 부담한다.\n라는 판결을 구합니다.\n\n청구원인에 대한 답변\n1. 인정하는 사실\n   ○○○\n2. 부인하는 사실\n   ○○○\n3. 피고의 주장\n   ○○○\n\n입증방법\n을 제1호증  ○○○\n\n2026.  .  .\n피고 ○○○ (인)\n\n○○지방법원 귀중'],
   ['내용증명 회신','법정 기한은 없지만 내가 정한 기한 안에','수신  ○○○\n제목  귀하의 2026.  .  . 자 통지에 대한 회신\n\n1. 귀하께서 요청하신 ○○○ 건을 검토하였습니다.\n2. 확인 결과 ○○○\n3. 따라서 ○○○\n\n2026.  .  .\n발신  ○○○'],
   ['압류채권 지급 내역 회신','체납압류 통지를 받고 지급한 뒤','수신  ○○세무서장 (징세과)\n제목  채권압류 통지에 따른 지급 내역 회신\n\n1. 귀 서 문서번호 ○○○(2026.  .  .)와 관련입니다.\n2. 당사는 체납자 ○○○의 ○○○ 채권에 대한 압류 통지를 받고 지급정지 조치를 하였습니다.\n3. 압류 금액 금 ○○○원을 2026.  .  . 지정 계좌로 지급하였습니다.\n4. 같은 채권에 대한 다른 압류: 없음 / 있음 (내용)\n\n○○○'],
+  ['채권자 사전통지 (압류 종료 확인)','압류 해제 전 채권자에게 미리 알릴 때','수신  ○○○ (압류채권자)\n제목  ○○지방법원 2026타채○○○○ 사건 집행 종료에 따른 지급정지 해제 예정 통지\n\n1. 귀하의 위 사건 채권압류 및 추심명령과 관련입니다.\n2. 법원 사건 진행내역상 청구금액 전액(금 ○○○원)에 대한 추심신고(또는 배당종결)가 확인되어, 해당 채권집행은 종료된 것으로 판단됩니다.\n3. 이에 당사는 2026.  .  . 이후 위 채권에 대한 지급정지를 해제할 예정입니다.\n4. 이와 다른 사정이 있으면 위 날짜까지 서면으로 알려 주시기 바랍니다.\n\n2026.  .  .\n제3채무자 ○○○'],
   ['민원 회신문','금감원 이첩 민원 등','○○○ 고객님께\n\n먼저 불편을 드린 점 송구하게 생각합니다.\n고객님께서 제기하신 민원을 검토한 결과를 알려 드립니다.\n\n1. 확인 내용\n   ○○○\n2. 처리 근거\n   ○○○\n3. 결론\n   ○○○\n\n추가로 궁금하신 점은 아래 연락처로 문의해 주십시오.\n○○○']
 ];
+
+/* ---------- 첨부(사진) 저장: IndexedDB, 잠금 켜면 암호화 ---------- */
+const IDB = {
+  db:null,
+  open(){ return new Promise((res,rej)=>{ if(this.db) return res(this.db); try{ const r=indexedDB.open('mymanager',1); r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'}); r.onsuccess=()=>{ this.db=r.result; res(this.db); }; r.onerror=()=>rej(r.error); }catch(e){ rej(e); } }); },
+  async tx(mode, fn){ const db=await this.open(); return new Promise((res,rej)=>{ const t=db.transaction('files',mode); const s=t.objectStore('files'); const out=fn(s); t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out); t.onerror=()=>rej(t.error); }); },
+  put(rec){ return this.tx('readwrite', s=>s.put(rec)); },
+  all(){ return this.tx('readonly', s=>s.getAll()); },
+  del(id){ return this.tx('readwrite', s=>s.delete(id)); },
+  clear(){ return this.tx('readwrite', s=>s.clear()); }
+};
+async function packFile(dataUrl){ if(!key) return {enc:false, data:dataUrl}; const iv=crypto.getRandomValues(new Uint8Array(12)); const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,te.encode(dataUrl)); return {enc:true, iv:b64(iv), ct:b64(ct)}; }
+async function unpackFile(r){ if(!r.enc) return r.data; if(!key) return null; try{ return td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(r.iv)},key,ub(r.ct))); }catch(e){ return null; } }
+async function saveAttach(caseId, dataUrl, name){ const p=await packFile(dataUrl); await IDB.put({id:uid(), caseId, name, at:today(), ...p}); }
+async function attachOf(caseId){ try{ return (await IDB.all()).filter(r=>r.caseId===caseId); }catch(e){ return []; } }
+async function reencryptAll(){ try{ const xs=await IDB.all(); for(const r of xs){ const d=r.enc?await unpackFile(r):r.data; if(d==null) continue; await IDB.put({...r, ...(await packFile(d)), data:key?undefined:d}); } }catch(e){} }
+
+/* ---------- 개인정보 가리기 ---------- */
+const LABEL = /^(성명|이름|채무자|채권자|원고|피고|민원인|신청인|피신청인|고객명|예금주|대표자|주소|연락처|전화|휴대폰|계좌|계좌번호|주민등록번호|생년월일)[:：]?$/;
+const PIIRE = [/\d{6}\s*-\s*[1-8]\d{6}/, /\d{6}-?[1-8]\*{6}/, /01[016789]-?\d{3,4}-?\d{4}/, /\d{2,6}-\d{2,6}-\d{2,8}/, /[\w.+-]+@[\w-]+\.[\w.]+/];
+const ROLE = '채권자|채무자|원고|피고|민원인|신청인|피신청인|고객|대리인|예금주|대표|씨|님|변호사';
+const NOTNAME = new Set(['원고','피고','채권자','채무자','고객','회사','대리인','민원인','신청인','법원','선행','추심','본인','상대','상대방','우리','당사','귀하','법률사무소','확인','요청','주장','지급','명의','측','소유','에게','계좌','진술','제출','신청','인물','및','등','사건','청구','명령','결정','압류']);
+function knownNames(){ const set=new Set(); String(keys.maskWords||'').split(/[,\s]+/).forEach(w=>{ if(w.length>1) set.add(w); });
+  cases.forEach(c=>{ (String(c.party||'').match(/[가-힣]{2,4}/g)||[]).forEach(w=>{ if(!NOTNAME.has(w)&&!/○/.test(w)) set.add(w); }); }); return [...set].sort((a,b)=>b.length-a.length); }
+function maskText(t){
+  let n=0; const names={};
+  t = String(t||'');
+  knownNames().forEach(w=>{ if(t.includes(w)){ if(!names[w]) names[w]='[인물'+(++n)+']'; t=t.split(w).join(names[w]); } });
+  t = t.replace(new RegExp('(^|[^가-힣])([가-힣]{2,4})(\\s+)('+ROLE+')','g'),(m,pre,nm,sp,role)=>{ if(NOTNAME.has(nm)) return m; if(!names[nm]) names[nm]='[인물'+(++n)+']'; return pre+names[nm]+sp+role; });
+  t = t.replace(new RegExp('(^|[^가-힣])([가-힣]{2,4})(씨|님)(?![가-힣])','g'),(m,pre,nm,h)=>{ if(NOTNAME.has(nm)) return m; if(!names[nm]) names[nm]='[인물'+(++n)+']'; return pre+names[nm]+h; });
+  t = t.replace(/\d{6}\s*-\s*[1-8]\d{6}/g,'[주민번호]').replace(/01[016789]-?\d{3,4}-?\d{4}/g,'[전화]').replace(/\d{2,6}-\d{2,6}-\d{2,8}/g,'[계좌]').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,'[이메일]');
+  t = t.replace(/(성명|이름|채무자|채권자|원고|피고|민원인|신청인|피신청인|고객명|예금주|대표자)(\s*[:：]\s*|\s+)([가-힣]{2,4})(?![가-힣])/g,(m,l,s,nm)=>{ if(NOTNAME.has(nm)) return m; if(!names[nm]) names[nm]='[인물'+(++n)+']'; return l+s+names[nm]; });
+  Object.keys(names).forEach(nm=>{ t=t.split(nm).join(names[nm]); });
+  t = t.replace(/(주소\s*[:：]?\s*)[^\n]{4,60}/g,'$1[주소]');
+  return t;
+}
+function loadImg(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=src; }); }
+async function fileToImg(file){
+  const src = await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); });
+  const im = await loadImg(src); const k = Math.min(1, 2000/Math.max(im.width,im.height));
+  const c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const s2=c.toDataURL('image/jpeg',0.9); return {id:uid(), src:s2, img:await loadImg(s2), w:c.width, h:c.height, rects:[]};
+}
+function pixelate(ctx, im, r){
+  const b=Math.max(14, Math.round(r.h/1.6)); const sw=Math.max(1,Math.round(r.w/b)), sh=Math.max(1,Math.round(r.h/b));
+  const t=document.createElement('canvas'); t.width=sw; t.height=sh; t.getContext('2d').drawImage(im, r.x,r.y,r.w,r.h, 0,0,sw,sh);
+  ctx.save(); ctx.imageSmoothingEnabled=false; ctx.drawImage(t,0,0,sw,sh,r.x,r.y,r.w,r.h); ctx.fillStyle='rgba(31,58,104,.35)'; ctx.fillRect(r.x,r.y,r.w,r.h); ctx.restore();
+}
+function drawImg(cv, o, peek, temp){
+  cv.width=o.w; cv.height=o.h; const ctx=cv.getContext('2d'); ctx.drawImage(o.img,0,0);
+  if(!peek) o.rects.forEach(r=>pixelate(ctx,o.img,r));
+  if(temp){ ctx.save(); ctx.strokeStyle='#F5A524'; ctx.lineWidth=Math.max(3,o.w/300); ctx.strokeRect(temp.x,temp.y,temp.w,temp.h); ctx.restore(); }
+}
+function blurredData(o){ const c=document.createElement('canvas'); drawImg(c,o,false); return c.toDataURL('image/jpeg',0.85); }
+function loadTess(){ return new Promise((res,rej)=>{ if(window.Tesseract) return res(); const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; s.onload=()=>res(); s.onerror=rej; document.head.appendChild(s); }); }
+async function autoFind(o){
+  await loadTess();
+  const {data} = await window.Tesseract.recognize(o.src, 'kor+eng');
+  const pad=4, add=w=>{ const b=w.bbox; o.rects.push({x:Math.max(0,b.x0-pad), y:Math.max(0,b.y0-pad), w:b.x1-b.x0+pad*2, h:b.y1-b.y0+pad*2}); };
+  let found=0;
+  (data.lines||[]).forEach(line=>{ const ws=line.words||[];
+    ws.forEach((w,i)=>{ const t=(w.text||'').trim();
+      if(PIIRE.some(re=>re.test(t))){ add(w); found++; }
+      if(LABEL.test(t) || /^(성명|채무자|채권자|원고|피고|민원인|주소|계좌|주민)/.test(t)){ const lim=/주소/.test(t)?ws.length:Math.min(ws.length,i+3); for(let j=i+1;j<lim;j++){ add(ws[j]); found++; } }
+    });
+  });
+  return found;
+}
+
+/* ---------- AI 분석 ---------- */
+const AI_SYS = `당신은 한국 회사 법무 실무를 돕는 보조자입니다. 사용자는 회사(증권사 등) 법무 담당자이고, 회사는 보통 제3채무자·피고·민원 상대방입니다.
+입력 서류의 개인정보는 가려져 있습니다([인물1], [계좌] 같은 표시나 흐리게 처리된 부분). 가려진 내용을 추측하지 마세요.
+반드시 아래 JSON 하나만 출력합니다. 설명 문장, 코드블록 표시를 붙이지 마세요.
+{"docType":"stmt|xq|iq|po|rc|sr|md|ap|sp|an|co|cv|tx|lt|dc|ot 중 하나","docName":"서류 이름","category":"exec|civil|suit|debt|etc","title":"사건대장 제목 (30자 안)","caseNo":"사건번호 또는 문서번호, 없으면 빈 문자열","court":"법원·기관","party":"상대방 (가려진 표시 그대로)","servedDate":"송달일 또는 받은 날 YYYY-MM-DD, 모르면 null","statedDeadline":"서류에 적힌 기한 YYYY-MM-DD, 없으면 null","amount":"청구금액 등, 없으면 빈 문자열","summary":"두 문장 요약","facts":[{"label":"항목","value":"값"}],"claims":[{"claim":"상대방 주장","evidence":"서류에서 확인되는 것 또는 '확인 필요'"}],"todo":["회사가 지금 할 일"],"recommendation":"추천 대응","alternative":"대안","laws":["관련 법령 조문"],"cases":["판례 사건번호 — 확실히 아는 것만"],"draftTitle":"초안 제목","draft":"초안 본문, 모르는 값은 ○○","unclear":["읽기 어렵거나 확인이 필요한 부분"],"confidence":"high|medium|low"}
+규칙: 기한 날짜를 직접 계산하지 말고 송달일과 서류에 적힌 기한만 뽑습니다. 판례 번호는 지어내지 말고, 확실하지 않으면 cases를 빈 배열로 둡니다. docType 뜻: stmt 진술최고(압류·추심명령), xq 집행 즉시항고, iq 즉시항고, po 지급명령, rc 이행권고결정, sr 화해권고결정, md 조정갈음결정, ap 판결(항소), sp 항소심판결(상고), an 소장(답변서), co 보정명령·석명, cv 민원, tx 체납압류 통지, lt 내용증명, dc 미수채권, ot 기타.`;
+const CHK_SYS = `당신은 다른 AI가 만든 한국 법무 서류 분석을 검증합니다. 같은 서류(개인정보 가려짐)와 그 분석 JSON을 받습니다. 서류 종류(docType), 송달일(servedDate), 적힌 기한(statedDeadline), 사건번호, 추천 대응이 서류 내용과 맞는지 확인하세요. 판례 번호가 의심스러우면 지적하세요. JSON 하나만 출력: {"agree":true 또는 false,"diffs":[{"field":"항목","claude":"원래 값","gpt":"당신이 보는 값","comment":"이유"}],"note":"한 문장 총평"}`;
+function parseJSON(t){ const a=t.indexOf('{'), b=t.lastIndexOf('}'); if(a<0||b<a) throw new Error('AI 답에서 결과를 찾지 못했습니다'); return JSON.parse(t.slice(a,b+1)); }
+const AIS = {
+  claude:{n:'Claude', url:'https://claude.ai/new', tip:'기록을 남기지 않으려면 Claude의 <b>임시 채팅(시크릿 채팅)</b>에서 보내세요.'},
+  gpt:{n:'ChatGPT', url:'https://chatgpt.com/', tip:'기록을 남기지 않으려면 ChatGPT의 <b>임시 채팅</b>을 켜고 보내세요.'},
+  gemini:{n:'Gemini', url:'https://gemini.google.com/app', tip:'기록을 남기지 않으려면 Gemini의 <b>임시 채팅</b>을 쓰거나 활동 기록을 꺼 두세요.'}};
+const AIS_ID = Object.keys(AIS);
+function aiPick(field){ return `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${AIS_ID.map(k=>`<button class="btn ${keys[field]===k?'':'ghost'}" data-pick="${k}" aria-pressed="${keys[field]===k}">${AIS[k].n}</button>`).join('')}</div>`; }
+function dataToFile(d,i){ const b=atob(d.split(',')[1]), u=new Uint8Array(b.length); for(let k=0;k<b.length;k++) u[k]=b.charCodeAt(k); return new File([u],'서류'+(i+1)+'_가림.jpg',{type:'image/jpeg'}); }
+async function shareTo(ai, text, imgs){
+  try{ await navigator.clipboard.writeText(text); }catch(e){}
+  const files=(imgs||[]).map(dataToFile), data={text};
+  if(files.length) data.files=files;
+  if(navigator.share && (!files.length || (navigator.canShare && navigator.canShare({files})))){
+    try{ await navigator.share(data); return true; }catch(e){ if(e.name==='AbortError') return false; }
+  }
+  window.open(AIS[ai].url,'_blank','noopener');
+  toast(files.length?'공유가 안 되는 기기입니다 · 요청문을 복사했고 '+AIS[ai].n+'를 엽니다':'요청문을 복사했습니다 · '+AIS[ai].n+'에 붙여 넣으세요');
+  return true;
+}
+function mainPrompt(text, hint, n){
+  return '[나의매니저 분석 요청]\n'+AI_SYS+'\n\n'+(hint&&hint!=='auto'?'사용자가 고른 서류 종류: '+R(hint).name+'\n':'')+(n?'첨부한 서류 사진 '+n+'장(개인정보 가림)을 보세요.\n':'')+(text?'붙여 넣은 서류 내용:\n'+text+'\n':'')+'오늘 날짜: '+today()+'\n위 서류를 분석해 JSON 하나로만 답하세요.';
+}
+function chkPrompt(text, res, n){ return '[나의매니저 교차 검토 요청]\n'+CHK_SYS+'\n\n'+(n?'첨부한 서류 사진 '+n+'장(개인정보 가림)을 보세요.\n':'')+(text?'서류 내용:\n'+text+'\n\n':'')+'검증할 분석 결과:\n'+JSON.stringify(res); }
+const AN0 = () => ({imgs:[], text:'', hint:'auto', step:'cap', res:null, chk:null, err:null, peek:false, prog:0, dl:'', draft:''});
+st.an = AN0();
+async function sendMain(){
+  const A=st.an; A.ai=keys.main; A.err=null; A.chk=null; A.chkBy=null;
+  A.blurred = A.imgs.map(blurredData); A.masked = A.text?maskText(A.text):'';
+  A.step='send'; render(); window.scrollTo(0,0);
+  await shareTo(A.ai, mainPrompt(A.masked, A.hint, A.blurred.length), A.blurred);
+}
+function loadPaste(){
+  const A=st.an; A.paste=($('#an-paste')||{}).value||'';
+  try{ const x=parseJSON(A.paste); if(!x.docType && !x.summary) throw new Error('분석 결과 형식이 아닙니다');
+    if(!RULES.some(r=>r.id===x.docType)) x.docType='ot';
+    A.res=x; if(A.hint && A.hint!=='auto') A.res.docType=A.hint;
+    const r=R(A.res.docType); A.dl = r.n ? '' : (A.res.statedDeadline||''); A.draft = A.res.draft||''; A.step='res'; A.err=null; A.paste='';
+  }catch(e){ A.err=e.message+' · 답 전체를 복사했는지 확인하세요'; }
+  render(); window.scrollTo(0,0);
+}
+async function saveAnalysis(){
+  const A=st.an, x=A.res, r=R(x.docType);
+  const start = x.servedDate || today();
+  const c = {id:uid(), rule:r.id, start, manual:'', title:x.title||r.name, no:x.caseNo||'', court:x.court||'', party:x.party||'', cat:CAT[x.category]?x.category:r.cat,
+    memo:[x.summary, x.recommendation?'추천: '+x.recommendation:''].filter(Boolean).join('\n'), pre:r.must?[14,7,3,1,0]:[3,1,0], done:false, created:today(),
+    draft:A.draft, draftTitle:x.draftTitle||'초안', ai:{todo:x.todo||[], laws:x.laws||[], cases:x.cases||[], chk:A.chk&&!A.chk.skipped&&!A.chk.error?A.chk:null}};
+  if(r.n){ const k=calc(r,start); c.rec=k.rec; c.exp=k.exp; } else { c.rec=''; c.exp=''; c.manual=A.dl||''; }
+  cases.push(c); save();
+  for(let i=0;i<(A.blurred||[]).length;i++) await saveAttach(c.id, A.blurred[i], '서류 '+(i+1)+' (가림 처리)');
+  st.an = AN0(); st.id=c.id; st.tab='list'; toast(due(c)?'사건으로 저장했습니다 · '+dlabel(diff(due(c))):'저장했습니다 · 기한을 꼭 넣어 주세요'); go('detail');
+}
+
+/* ---------- 비슷한 과거 사례 ---------- */
+const STOP = new Set(['그리고','또는','있는','없는','대한','관련','경우','사건','회사','고객','주식회사','지방법원','법원','신청','청구','요청','확인','처리','내용','기한','통지','통지서','합니다','했습니다','입니다','○○']);
+function toks(t){ return new Set(String(t||'').replace(/\[[^\]]*\]/g,' ').match(/[가-힣A-Za-z0-9]{2,}/g)?.map(w=>w.replace(/(은|는|이|가|을|를|의|에|에서|으로|로|와|과|도)$/,'')).filter(w=>w.length>1&&!STOP.has(w)) || []); }
+function caseText(c){ return [c.title,c.memo,c.outcome,c.draft,c.party,R(c.rule).name].join(' '); }
+function similar(target, excludeId){
+  const tt=toks(target.text), out=[];
+  cases.forEach(c=>{ if(c.id===excludeId) return; const ct=toks(caseText(c)); let inter=0; tt.forEach(w=>{ if(ct.has(w)) inter++; });
+    const jac = inter/Math.max(1,(tt.size+ct.size-inter));
+    const sc = (c.rule===target.rule&&target.rule!=='ot'?4:0) + (c.cat===target.cat?1:0) + jac*12 + ((c.outcome||c.draft)?0.5:0);
+    if(sc>=4.5 || jac>0.18) out.push({c, sc, words:[...tt].filter(w=>ct.has(w)).slice(0,4)}); });
+  return out.sort((a,b)=>b.sc-a.sc).slice(0,3);
+}
+function simCard(list, opts){
+  if(!list.length) return opts&&opts.empty?`<div class="card"><h3>비슷한 과거 사례</h3><div class="small">아직 비슷한 사례가 없습니다. 처리 결과를 기록해 두면 다음부터 함께 보여 드립니다.</div></div>`:'';
+  return `<div class="card" style="border:1px solid #D6DFEC"><h3>비슷한 과거 사례 ${list.length}건 <span class="small" style="font-weight:400">· 전에 처리한 방식</span></h3>${list.map(({c,words})=>`<button class="case" data-open="${c.id}" style="width:100%;margin:8px 0 0;background:#F4F7FB;--c:${(CAT[c.cat]||CAT.etc)[1]}">
+    <div class="row"><span class="small">${esc(R(c.rule).name.replace(/ \(.*\)/,''))} · ${esc(c.created||'')}</span>${c.done?'<span class="pill grn">처리 완료</span>':'<span class="pill gry">진행 중</span>'}</div>
+    <b style="font-size:14px">${esc(c.title)}</b>
+    ${c.outcome?`<div class="small" style="color:var(--ink)">처리: ${esc(c.outcome.slice(0,80))}${c.outcome.length>80?'…':''}</div>`:''}
+    ${words.length?`<div class="small">겹치는 말: ${words.map(esc).join(', ')}</div>`:''}</button>`).join('')}
+    ${opts&&opts.redraft?`<button class="btn ghost" data-act="redraft" style="margin-top:10px">이 사례들을 참고해 초안 다시 쓰기</button><div class="small" style="margin-top:4px">과거 사례도 개인정보를 가린 뒤 ${AIS[keys.main].n}에 보냅니다.</div>`:''}</div>`;
+}
+async function redraft(){
+  const A=st.an, x=A.res; const sims=similar({text:[x.title,x.summary,x.recommendation,(x.facts||[]).map(f=>f.value).join(' ')].join(' '), rule:x.docType, cat:x.category}, null);
+  if(!sims.length) return toast('참고할 과거 사례가 없습니다');
+  const past = sims.map(({c},i)=>`[과거 사례 ${i+1}] ${maskText(c.title)}\n처리 결과: ${maskText(c.outcome||'(기록 없음)')}\n당시 초안:\n${maskText(c.draft||'(없음)')}`).join('\n\n');
+  const prompt = `[나의매니저 초안 다시 쓰기]\n당신은 회사 법무 담당자의 이전 처리 사례를 참고해 새 서류의 초안을 씁니다. 개인정보는 가려져 있으니 추측하지 마세요. 과거 사례의 표현과 처리 방침을 따르되 새 서류의 사실관계에 맞게 고칩니다. 판례 번호는 지어내지 마세요. 초안 본문만 출력하고, 모르는 값은 ○○로 둡니다.\n\n새 서류 분석:\n${JSON.stringify({docName:x.docName, summary:x.summary, facts:x.facts, recommendation:x.recommendation, draftTitle:x.draftTitle})}\n\n현재 초안:\n${maskText(A.draft)}\n\n${past}\n\n위 과거 사례를 참고해 '${x.draftTitle||'초안'}'을 다시 써 주세요.`;
+  const ai=A.ai||keys.main;
+  modal(`<b>${AIS[ai].n}에서 초안 다시 쓰기</b><p class="small">요청문을 ${AIS[ai].n}에 보냈습니다(복사도 해 두었습니다). 받은 초안을 아래에 붙여 넣으세요.</p><textarea id="rd-paste" rows="7" autocomplete="off" style="width:100%"></textarea><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px"><button class="btn ghost" data-act="mclose">취소</button><button class="btn" data-act="rdpaste">초안 바꾸기</button></div>`);
+  await shareTo(ai, prompt, []);
+}
+
+/* ---------- 판단 트리 ---------- */
+const TREES = {
+  release:{title:'압류 해제 요청을 받았을 때', sub:'채무자·고객이 지급정지를 풀어 달라고 할 때', nodes:{
+    q1:{q:'이 계좌·채권에 대한 압류(가압류) 결정문을 받았나요?', h:'사건대장이나 받은 서류에서 결정문의 사건번호와 청구금액을 찾아 두세요.', y:'q2', n:'r_none'},
+    q2:{q:'채권자가 집행해제(신청 취하)를 해서 법원 해제통지가 왔나요?', h:'법원에서 온 해제·취하 통지서가 있으면 가장 확실한 근거입니다.', y:'r_notice', n:'q3'},
+    q3:{q:'법원 사건검색에서 추심신고나 배당종결이 확인되나요?', h:'나의 사건검색 진행내역에서 추심신고서 제출, 배당표 확정 등을 확인합니다.', y:'q4', n:'r_wait'},
+    q4:{q:'결정문의 청구금액과 추심·배당된 금액 합계가 같나요?', h:'압류는 청구금액 범위에만 미칩니다. 일부만 지급됐다면 나머지는 여전히 압류 상태입니다.', y:'q5', n:'r_part'},
+    q5:{q:'같은 채권에 다른 압류·가압류가 없나요?', h:'다른 사건의 압류가 남아 있으면 그 범위는 계속 막아야 합니다.', y:'r_ok', n:'r_other'}},
+   res:{
+    r_none:{t:'blu', h:'해제할 압류 근거가 없습니다', b:'결정문이 없다면 지급정지 사유부터 확인하세요. 체납압류, 질권, 내부 사고 등 다른 사유일 수 있습니다.'},
+    r_notice:{t:'grn', h:'해제 처리', b:'법원의 해제·취하 통지를 근거로 지급정지를 풉니다.', c:['통지서의 사건번호·당사자가 결정문과 같은지 확인','같은 채권의 다른 압류 없음 확인','통지서 사본 보관']},
+    r_wait:{t:'red', h:'지금은 해제하지 않음', b:'추심신고·배당종결이 확인되지 않으면 집행이 끝났다고 볼 근거가 없습니다. 채무자에게 채권자의 해제신청(취하)을 받아 오도록 안내하세요.', k:'근거 없이 풀었다가 압류채권자에게 다시 지급해야 할 수 있습니다.'},
+    r_part:{t:'amb', h:'일부만 종료 · 남은 금액은 압류 유지', b:'추심·배당된 금액만큼만 집행이 끝났습니다. 청구금액에서 그 금액을 뺀 나머지는 계속 지급을 막습니다.', c:['남은 압류 금액 계산','고객에게 남은 금액 안내']},
+    r_other:{t:'amb', h:'이 사건만 종료 · 다른 압류는 유지', b:'이 압류는 끝났지만 다른 압류·가압류가 있으면 그 범위는 계속 지급을 막습니다.', c:['다른 압류의 사건번호·금액 정리']},
+    r_ok:{t:'grn', h:'조건부 해제 가능', b:'청구금액 전액이 추심·배당되어 채권집행이 종료됐습니다. 별도 해제통지 없이 해제할 수 있지만, 확인 자료를 보관하고 채권자에게 미리 알리는 것이 안전합니다.', c:['청구금액 = 추심·배당 합계 확인','추심신고·배당종결 진행내역 출력 보관','같은 채권에 다른 압류·가압류 없음 확인','채권자 사전통지 발송 후 회신기한 경과'], k:'압류가 남아 있는데 지급하면 압류채권자에게 대항할 수 없어 이중지급 위험이 있습니다. 위험 부담은 회사입니다.', l:['대법원 2004. 12. 10. 선고 2004다54725 판결','민사집행법 제236조'], tp:5}}},
+  pay:{title:'추심채권자가 지급을 요청할 때', sub:'압류·추심명령을 근거로 돈을 달라고 할 때', nodes:{
+    q1:{q:'추심명령(또는 전부명령)이 회사에 송달됐나요?', h:'압류명령만 있고 추심명령이 없으면 채권자에게 지급할 수 없습니다.', y:'q2', n:'r_noorder'},
+    q2:{q:'같은 채권에 다른 압류·가압류·배당요구가 있나요?', h:'여러 채권자가 겹치면 한 사람에게 지급하지 않는 것이 원칙입니다.', y:'r_deposit', n:'q3'},
+    q3:{q:'요청한 사람이 추심채권자 본인이거나 위임장을 갖춘 대리인인가요?', h:'신분증, 위임장, 인감증명 등 권한 서류를 확인합니다.', y:'q4', n:'r_id'},
+    q4:{q:'요청 금액이 청구금액과 압류 당시 잔액 범위 안인가요?', h:'둘 중 적은 금액까지만 지급할 수 있습니다.', y:'r_paid', n:'r_limit'}},
+   res:{
+    r_noorder:{t:'red', h:'지급 보류', b:'압류명령만으로는 채권자에게 지급할 수 없습니다. 지급정지만 유지하고 추심명령 송달을 기다립니다.', l:['민사집행법 제227조','민사집행법 제229조']},
+    r_deposit:{t:'amb', h:'집행공탁 검토', b:'압류가 겹치면 어느 한 채권자에게 지급하지 말고 집행공탁을 검토합니다. 공탁하면 그 범위에서 회사의 지급의무가 소멸합니다.', c:['겹치는 사건번호·금액 정리','공탁 후 법원에 사유신고'], l:['민사집행법 제248조']},
+    r_id:{t:'red', h:'권한 확인 먼저', b:'추심채권자 본인 확인이나 위임장·인감증명 같은 권한 서류를 받은 뒤 지급합니다.'},
+    r_limit:{t:'amb', h:'범위 안에서만 지급', b:'청구금액과 압류 당시 잔액 중 적은 금액까지만 지급하고, 넘는 요청은 거절 사유를 알립니다.'},
+    r_paid:{t:'grn', h:'지급 가능', b:'추심명령에 따라 청구금액 범위에서 지급합니다. 지급 후 채권자에게 추심신고를 하도록 안내하고 지급 내역을 보관하세요.', c:['채권자 명의 계좌 확인','영수증·지급 내역 보관','채권자에게 추심신고 안내','남은 압류 범위 확인'], l:['민사집행법 제229조','민사집행법 제236조']}}}
+};
+st.tr = null;
+function treeText(T, path, res){ return T.title+'\n'+path.map(p=>'- '+T.nodes[p.n].q+' → '+(p.a?'예':'아니오')).join('\n')+'\n\n결론: '+res.h+'\n'+res.b+(res.c?'\n확인: '+res.c.join(', '):''); }
+
+/* ---------- 앱 설치 ---------- */
+const UA = navigator.userAgent;
+const isAndroid = /Android/i.test(UA), isIOS = /iPhone|iPad|iPod/i.test(UA);
+const inApp = /KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(UA);
+const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch(e){ return false; } };
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (instOpen && $('#modal').classList.contains('on')) modal(instSheetHTML()); else if (st.view==='home') render(); });
+addEventListener('appinstalled', ()=>{ installEvt=null; if(instOpen){ closeModal(); instOpen=false; toast('설치했습니다 · 홈 화면의 나의매니저로 여세요'); maybeTour(); } });
+addEventListener('appinstalled', () => { installEvt = null; toast('설치했습니다. 홈 화면의 서류가방 아이콘으로 여세요'); render(); });
+if (/KAKAOTALK/i.test(UA) && !sessionStorage.getItem('mm.ext')) { try { sessionStorage.setItem('mm.ext','1'); } catch(e){} location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); }
+function installCard(){
+  if (standalone() || prefs.installHide) return '';
+  const x = `<button class="chip" data-act="insthide" style="align-self:flex-end">다시 보지 않기</button>`;
+  if (inApp) return `<div class="inst"><b>지금은 카톡·앱 안의 브라우저입니다</b><span class="small">여기서는 설치가 안 됩니다. 화면의 ⋮ 또는 공유 메뉴에서 <b>다른 브라우저로 열기</b>를 눌러 ${isIOS?'사파리':'크롬'}로 열어 주세요.</span><button class="btn" data-act="openext">${isIOS?'사파리':'크롬'}로 열기</button></div>`;
+  if (installEvt) return `<div class="inst"><b>나의매니저를 앱으로 설치하세요</b><span class="small">홈 화면에 서류가방 아이콘이 생기고, 주소창 없이 앱처럼 열립니다.</span><button class="btn" data-act="install">앱 설치</button>${x}</div>`;
+  if (isIOS) return `<div class="inst"><b>홈 화면에 설치하기 (아이폰)</b><span class="small">사파리 아래쪽 <b>공유 버튼</b>(네모에 위 화살표) → <b>홈 화면에 추가</b> → <b>추가</b>를 누르세요.</span>${x}</div>`;
+  if (isAndroid) return `<div class="inst"><b>홈 화면에 설치하기</b><span class="small">크롬 오른쪽 위 <b>⋮</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누르세요. 삼성 인터넷은 아래 <b>≡</b> → <b>현재 페이지 추가</b> → <b>홈 화면</b>.</span>${x}</div>`;
+  return '';
+}
+
+/* ---------- 앱 주소 · 설치 안내 · 사용법 ---------- */
+const APP_URL = 'https://choichangyoel-lab.github.io/mymanager/';
+const HELP = [
+ ['처음 시작하기', `<ol><li>설치 안내가 뜨면 <b>앱 설치</b>(안드로이드) 또는 <b>공유 → 홈 화면에 추가</b>(아이폰)를 누릅니다.</li><li>설정 → 보안에서 <b>앱 잠금(PIN)</b>을 켭니다. 켜면 사건·사진이 암호화됩니다.</li><li>휴대폰에 Claude·ChatGPT·Gemini 앱 중 쓰는 앱을 설치하고 로그인해 둡니다.</li></ol>`],
+ ['홈 — 4대 업무', `<p>미수채권 회수 · 고객 민원 · 압류·집행 서류 · 계약·자문·소송 카드를 누르면 그 업무의 사건만 모아 봅니다. 아래에는 기한이 가까운 순서로 할 일이 나옵니다.</p>`],
+ ['분석 — 서류 사진을 AI로 읽기', `<ol><li>가운데 <b>분석</b>에서 촬영하거나 사진·파일을 올립니다. 글은 붙여넣기도 됩니다.</li><li><b>개인정보 가리기</b>: 자동 찾기를 누르거나 손가락으로 네모를 그려 가립니다. 휴대폰 안에서만 처리합니다.</li><li><b>AI 앱에 보내기</b>: 공유 목록에서 Claude(또는 ChatGPT·Gemini)를 고르고 보냅니다. 쓰는 구독으로 분석되고 API 요금은 없습니다.</li><li>AI의 답을 전체 복사해 <b>받은 답 붙여넣기</b>에 넣으면 요약·기한·할 일·초안이 나옵니다.</li><li>필요하면 <b>교차 검토</b>로 다른 AI에게 한 번 더 확인합니다.</li></ol>`],
+ ['기한 계산과 알림', `<p>진술최고 1주, 지급명령·이행권고·화해권고·조정·항소 2주, 소장 답변서 30일 등은 송달일만 넣으면 앱이 계산합니다. 말일이 주말·공휴일이면 다음 영업일로 미루고, 권장 제출일은 그보다 앞으로 잡습니다. 법정 기한이 없는 민원·내용증명 등은 날짜를 직접 정합니다. <b>캘린더 등록</b>을 누르면 D-14·7·3·1·당일 알림이 휴대폰 캘린더에 들어갑니다.</p>`],
+ ['사건대장 — 기록과 과거 사례', `<p>저장한 사건을 기한 순으로 봅니다. 사건을 열면 처리 결과, 초안, 가린 사진(암호화 보관)을 남길 수 있습니다. 처리 결과를 적어 두면 다음에 비슷한 서류가 왔을 때 <b>비슷한 과거 사례</b>로 함께 보여 주고, 그 사례를 참고해 초안을 다시 쓸 수 있습니다.</p>`],
+ ['판단·서식', `<p><b>판단 트리</b>: 압류 해제 요청, 추심 지급 요청을 받았을 때 질문에 답하면 처리 방향이 나옵니다. <b>서식</b>: 진술서, 이의신청서, 답변서, 내용증명 회신, 민원 회신문 등 7종을 복사해 씁니다.</p>`],
+ ['보안 · 개인정보', `<ul><li>모든 기록은 이 휴대폰에만 저장되고 서버로 가지 않습니다.</li><li>PIN 잠금을 켜면 사건·사진을 암호화하고, 자동 잠금·앱 전환 시 화면 가림이 작동합니다.</li><li>AI 앱에는 가린 사진과 이름 등을 [인물1]처럼 바꾼 글만 보냅니다. AI 앱 쪽 기록이 남지 않게 하려면 각 앱의 임시 채팅을 쓰세요.</li><li>목록과 캘린더에는 상대방 이름을 보이지 않게 할 수 있습니다.</li></ul>`],
+ ['백업 · 기기 변경', `<p>설정 → 백업에서 파일로 내보내고, 새 휴대폰에서 가져오기로 옮깁니다. PIN이 켜져 있으면 백업도 암호화됩니다.</p>`]
+];
+function instSheetHTML(){
+  const close = `<button class="btn ghost" data-act="instlater" style="margin-top:8px">나중에</button>`;
+  const head = `<div style="display:flex;gap:12px;align-items:center"><img src="icon-192.png" alt="" width="52" height="52" style="border-radius:12px"><div><b style="font-size:16px">나의매니저 앱 설치</b><div class="small">홈 화면에 서류가방 아이콘이 생기고 앱처럼 열립니다.</div></div></div>`;
+  if (inApp) return head+`<p class="small" style="margin-top:12px">카톡·네이버 같은 앱 안의 브라우저에서는 설치가 안 됩니다. 오른쪽 위 ⋮ 또는 공유 메뉴에서 <b>다른 브라우저로 열기</b>를 눌러 ${isIOS?'사파리':'크롬'}로 여세요.</p><button class="btn" data-act="copyurl" style="margin-top:8px">주소 복사</button>`+close;
+  if (installEvt) return head+`<button class="btn" data-act="install" style="margin-top:14px">앱 설치</button>`+close;
+  if (isIOS) return head+`<ol class="small" style="margin:12px 0 0;padding-left:18px;line-height:1.9;color:var(--ink)"><li>사파리 아래쪽 <b>공유 버튼</b>(네모에 위쪽 화살표)을 누릅니다.</li><li>목록을 올려 <b>홈 화면에 추가</b>를 누릅니다.</li><li>오른쪽 위 <b>추가</b>를 누르면 끝입니다.</li></ol><div class="small" style="margin-top:6px">아이폰은 애플 정책상 버튼 한 번으로 설치할 수 없어 이 3단계가 필요합니다. 크롬이 아닌 사파리에서 여세요.</div>`+close;
+  return head+`<ol class="small" style="margin:12px 0 0;padding-left:18px;line-height:1.9;color:var(--ink)"><li>크롬 오른쪽 위 <b>⋮</b>를 누릅니다.</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다.</li></ol><div class="small" style="margin-top:6px">삼성 인터넷은 아래 ≡ → 현재 페이지 추가 → 홈 화면. 설치 버튼이 바로 뜨지 않으면 몇 초 뒤 다시 열어 보세요.</div>`+close;
+}
+let instOpen=false;
+function openInstSheet(){ instOpen=true; modal(instSheetHTML()); }
+function autoInstall(){
+  if (locked || standalone() || prefs.installHide || !(isIOS||isAndroid)) return maybeTour();
+  try{ if(sessionStorage.getItem('mm.inst')) return maybeTour(); sessionStorage.setItem('mm.inst','1'); }catch(e){}
+  openInstSheet();
+}
+/* 코치마크 */
+const TOUR = [
+ ['.tabs [data-tab=home]','홈','4대 업무(미수채권·민원·압류집행·계약소송)와 기한이 가까운 일을 한눈에 봅니다.'],
+ ['[data-act=toan]','서류 올려서 분석','결정문·소장·민원서를 찍거나 파일로 올리면 AI가 읽고 요약·기한·초안을 만들어 줍니다.'],
+ ['.tabs [data-tab=ai]','분석','촬영 → 개인정보 가리기 → Claude·ChatGPT·Gemini 앱에 보내기 → 받은 답 붙여넣기 순서로 진행합니다. 쓰는 구독으로 분석됩니다.'],
+ ['.tabs [data-tab=list]','사건대장','저장한 사건을 기한 순으로 봅니다. 처리 결과를 적어 두면 다음에 비슷한 일이 오면 과거 사례로 보여 줍니다.'],
+ ['.fab','직접 등록','서류 없이 일정을 넣거나, 기한 없는 민원·내용증명은 날짜를 직접 정해 등록합니다.'],
+ ['.tabs [data-tab=tpl]','판단·서식','압류 해제·추심 지급 판단 트리와 진술서·답변서 등 서식 7종이 있습니다.'],
+ ['.tabs [data-tab=set]','설정','AI 앱 선택, PIN 잠금, 앱 주소 복사, 사용법 안내가 여기 있습니다.']];
+let tourI=-1;
+function maybeTour(){ if(!locked && !prefs.tourDone) setTimeout(()=>startTour(),400); }
+function startTour(){ closeModal(); st.tab='home'; go('home'); tourI=0; setTimeout(showTour,60); }
+function showTour(){
+  const C=$('#coach'); let step=TOUR[tourI], el=step&&document.querySelector(step[0]);
+  while(step && !el){ tourI++; step=TOUR[tourI]; el=step&&document.querySelector(step[0]); }
+  if(!step) return endTour();
+  const r=el.getBoundingClientRect(), pad=6, hole=C.querySelector('.hole'), bub=C.querySelector('.bub');
+  Object.assign(hole.style,{left:(r.left-pad)+'px',top:(r.top-pad)+'px',width:(r.width+pad*2)+'px',height:(r.height+pad*2)+'px'});
+  bub.innerHTML=`<b>${step[1]}</b><p>${step[2]}</p><div class="row"><button class="chip" data-act="tourskip">건너뛰기</button><span class="small">${tourI+1} / ${TOUR.length}</span><button class="btn" data-act="tournext" style="width:auto;min-height:40px;padding:0 18px">${tourI===TOUR.length-1?'시작하기':'다음'}</button></div>`;
+  const below = r.top < innerHeight/2;
+  bub.style.top = below ? (r.bottom+pad+12)+'px' : 'auto';
+  bub.style.bottom = below ? 'auto' : (innerHeight-r.top+pad+12)+'px';
+  C.classList.add('on'); bub.querySelector('[data-act=tournext]').focus();
+}
+function endTour(){ tourI=-1; $('#coach').classList.remove('on'); prefs.tourDone=true; savePrefs(); }
+addEventListener('resize', ()=>{ if(tourI>=0) showTour(); });
 
 /* ---------- 렌더 ---------- */
 function render(){
   if (locked) { $('#view').innerHTML = `<div class="lock"><svg width="64" height="64" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#fff" fill-opacity=".12"/><path d="M40 30v-5a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v5" fill="none" stroke="#fff" stroke-width="4"/><rect x="18" y="30" width="64" height="46" rx="7" fill="#fff"/><circle cx="50" cy="56" r="12" fill="#F5A524"/><path d="M44 56l4 4 8-8" fill="none" stroke="#14213D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="font-size:20px">나의매니저가 잠겨 있습니다</b><form id="lockf" style="display:flex;flex-direction:column;gap:12px;align-items:center"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN" placeholder="PIN"><button class="btn" style="background:#fff;color:var(--navy);width:220px">열기</button></form><span style="font-size:12.5px;color:#C9D3E6;text-align:center;max-width:280px">데이터는 이 PIN으로 암호화되어 있습니다. PIN을 잊으면 백업 없이 되살릴 수 없습니다.</span></div>`; document.querySelector('.tabs').style.display='none'; setTimeout(()=>{ const i=$('#pin'); i&&i.focus(); },50); return; }
   const key = st.view==='home'||st.view==='list'||st.view==='tpl'||st.view==='set' ? st.view : st.view;
-  $('#view').innerHTML = `<main>${V[key]()}</main>${st.view==='home'||st.view==='list'?'<button class="fab" data-act="new"><span style="font-size:22px;line-height:1">+</span> 서류 등록</button>':''}`;
+  $('#view').innerHTML = `<main>${V[key]()}</main>${st.view==='home'||st.view==='list'?'<button class="fab" data-act="new"><span style="font-size:22px;line-height:1">+</span> 직접 등록</button>':''}`;
   document.querySelectorAll('.tabs button').forEach(b=>{ if(b.dataset.tab===st.tab) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   document.querySelector('.tabs').style.display = st.view==='form' ? 'none' : 'grid';
+  after();
+}
+function readAn(){ const A=st.an, v=id=>{ const e=$('#'+id); return e?e.value:undefined; }; ['text','hint','draft','dl'].forEach(k=>{ const x=v('an-'+k); if(x!==undefined) A[k]=x; }); }
+function after(){
+  if(st.view==='an' && st.an.step==='blur') document.querySelectorAll('canvas[data-ci]').forEach(cv=>{
+    const o=st.an.imgs[+cv.dataset.ci]; if(!o) return; drawImg(cv,o,st.an.peek); let s0=null;
+    const pt=e=>{ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*o.w/r.width, y:(e.clientY-r.top)*o.h/r.height}; };
+    const box=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(b.x-a.x),h:Math.abs(b.y-a.y)});
+    cv.onpointerdown=e=>{ s0=pt(e); try{ cv.setPointerCapture(e.pointerId); }catch(x){} e.preventDefault(); };
+    cv.onpointermove=e=>{ if(s0) drawImg(cv,o,st.an.peek,box(s0,pt(e))); };
+    cv.onpointerup=e=>{ if(!s0) return; const r=box(s0,pt(e)); s0=null; if(r.w>o.w/60 && r.h>o.h/120){ o.rects.push(r); render(); } else drawImg(cv,o,st.an.peek); };
+  });
+  if(st.view==='detail'){ const el=$('#att'); if(el) attachOf(st.id).then(async xs=>{ if(!xs.length){ el.innerHTML='<span class="small">첨부된 사진이 없습니다</span>'; return; } const us=await Promise.all(xs.map(unpackFile)); st.attUrls=us; el.innerHTML=us.map((u,i)=>u?`<button class="ib" data-att="${i}" style="width:96px;height:124px;padding:0;overflow:hidden;border:1px solid var(--line)"><img src="${u}" alt="${esc(xs[i].name)}" style="width:100%;height:100%;object-fit:cover"></button>`:'').join(''); }); }
 }
 function go(v){ st.view=v; render(); window.scrollTo(0,0); }
 
@@ -367,7 +767,16 @@ async function copy(t, ok){ try{ await navigator.clipboard.writeText(t); toast(o
 /* ---------- 이벤트 ---------- */
 document.addEventListener('click', e=>{
   const t = e.target.closest('button,[data-open]'); if(!t) return;
-  if(t.dataset.tab){ st.tab=t.dataset.tab; go(t.dataset.tab); return; }
+  if(t.dataset.tab){ st.tab=t.dataset.tab; go(t.dataset.tab==='ai'?'an':t.dataset.tab); return; }
+  if(t.dataset.gocat){ st.tab='list'; st.cat=t.dataset.gocat; st.f='open'; go('list'); return; }
+  if(t.dataset.delimg!==undefined){ st.an.imgs.splice(+t.dataset.delimg,1); render(); return; }
+  if(t.dataset.auto!==undefined){ const o=st.an.imgs[+t.dataset.auto]; toast('이 기기에서 글자를 읽는 중입니다 (처음엔 30초쯤)'); autoFind(o).then(n=>{ toast(n?'개인정보로 보이는 곳 '+n+'군데를 가렸습니다. 빠진 곳이 없는지 확인하세요':'자동으로 찾지 못했습니다. 직접 가려 주세요'); render(); }).catch(()=>toast('자동 찾기를 쓸 수 없습니다. 직접 가려 주세요')); return; }
+  if(t.dataset.undo!==undefined){ st.an.imgs[+t.dataset.undo].rects.pop(); render(); return; }
+  if(t.dataset.tree){ st.tr={id:t.dataset.tree, path:[], cur:'q1'}; go('tree'); return; }
+  if(t.dataset.ans!==undefined){ const N=TREES[st.tr.id].nodes[st.tr.cur]; const y=t.dataset.ans==='1'; st.tr.path.push({n:st.tr.cur,a:y}); st.tr.cur=y?N.y:N.n; render(); window.scrollTo(0,0); return; }
+  if(t.dataset.att!==undefined){ modal(`<img src="${st.attUrls[+t.dataset.att]}" alt="첨부 사진" style="width:100%;border-radius:8px"><button class="btn" data-act="mclose" style="margin-top:10px">닫기</button>`); return; }
+  if(t.dataset.pick){ keys.main=t.dataset.pick; save(); render(); return; }
+  if(t.dataset.chk){ const A=st.an; A.chkBy=t.dataset.chk; render(); shareTo(A.chkBy, chkPrompt(A.masked, A.res, (A.blurred||[]).length), A.blurred||[]); return; }
   if(t.dataset.open){ st.id=t.dataset.open; go('detail'); return; }
   if(t.dataset.f){ st.f=t.dataset.f; render(); return; }
   if(t.dataset.cat){ st.cat=t.dataset.cat; render(); return; }
@@ -375,13 +784,36 @@ document.addEventListener('click', e=>{
   if(t.dataset.tpl!==undefined){ const x=TPL[+t.dataset.tpl]; modal(`<div class="row"><b>${x[0]}</b><button class="ib" data-act="mclose" aria-label="닫기">✕</button></div><pre class="tpl">${esc(x[2])}</pre><button class="btn" data-act="copytpl" data-i="${t.dataset.tpl}" style="margin-top:10px">복사</button>`); return; }
   const a = t.dataset.act; const c = cases.find(x=>x.id===st.id);
   if(a==='new'){ st.draft=newDraft(); go('form'); }
+  else if(a==='attsave'){ const id=st.an.attachTo; Promise.all(st.an.imgs.map(o=>saveAttach(id, blurredData(o), '추가 사진 (가림 처리)'))).then(()=>{ st.an=AN0(); st.id=id; st.tab='list'; toast('사진을 저장했습니다'); go('detail'); }); }
+  else if(a==='toan'){ st.tab='ai'; go('an'); }
+  else if(a==='anreset'){ st.an=AN0(); render(); }
+  else if(a==='antext'){ readAn(); st.an.showText=true; render(); setTimeout(()=>{ const x=$('#an-text'); x&&x.focus(); },50); }
+  else if(a==='anblur'){ readAn(); if(!st.an.imgs.length && !st.an.text) return toast('사진이나 글을 먼저 올려 주세요'); st.an.step='blur'; st.an.err=null; render(); window.scrollTo(0,0); }
+  else if(a==='anback'){ readAn(); st.an.step = {res:'send', send:'blur'}[st.an.step]||'cap'; render(); }
+  else if(a==='peek'){ st.an.peek=!st.an.peek; render(); }
+  else if(a==='ansend'){ sendMain(); }
+  else if(a==='reshare'){ const A=st.an; shareTo(A.ai||keys.main, mainPrompt(A.masked, A.hint, (A.blurred||[]).length), A.blurred||[]); }
+  else if(a==='anpaste'){ loadPaste(); }
+  else if(a==='savemasked'){ modal(`<div class="row"><b>가린 사진</b><button class="ib" data-act="mclose" aria-label="닫기">✕</button></div><p class="small">사진을 길게 눌러 복사하거나 저장한 뒤 AI 앱에 첨부하세요. 저장하면 갤러리에 남으니 분석 뒤 지워 주세요.</p>${(st.an.blurred||[]).map((d,i)=>`<img src="${d}" alt="가린 사진 ${i+1}" style="width:100%;border-radius:8px;margin-top:8px">`).join('')}`); }
+  else if(a==='chkpaste'){ const A=st.an; try{ const x=parseJSON(($('#an-chkpaste')||{}).value||''); if(typeof x.agree!=='boolean') throw new Error('검토 결과 형식이 아닙니다'); A.chk={...x, by:A.chkBy}; A.chkBy=null; toast('교차 검토를 반영했습니다'); render(); }catch(e){ toast(e.message+' · 답 전체를 붙여 넣으세요'); } }
+  else if(a==='rdpaste'){ const v=(($('#rd-paste')||{}).value||'').trim(); if(!v) return toast('초안을 붙여 넣어 주세요'); st.an.draft=v; st.an.redrafted=true; closeModal(); toast('과거 사례를 반영한 초안으로 바꿨습니다'); render(); }
+  else if(a==='gokeys'){ closeModal(); st.tab='set'; go('set'); }
+  else if(a==='copydraft'){ readAn(); copy(st.an.draft,'초안을 복사했습니다'); }
+  else if(a==='ansave'){ readAn(); const x=st.an.res, r=R(x.docType); if(r.n && !x.servedDate){ const v=($('#an-served')||{}).value; if(!v) return toast(r.base+'을 넣어 주세요'); x.servedDate=v; } saveAnalysis(); }
+  else if(a==='treeback'){ if(st.tr.path.length){ const p=st.tr.path.pop(); st.tr.cur=p.n; render(); } else { st.tab='tpl'; go('tpl'); } }
+  else if(a==='treecopy'){ const T=TREES[st.tr.id]; copy(treeText(T, st.tr.path, T.res[st.tr.cur]),'판단 내용을 복사했습니다'); }
+  else if(a==='treesave'){ const T=TREES[st.tr.id], Z=T.res[st.tr.cur]; const nc={id:uid(),rule:'ot',start:today(),manual:'',rec:'',exp:'',title:T.title.replace(/을 받았을 때| 요청할 때/,'')+' — '+Z.h,no:'',court:'',party:'',cat:'exec',memo:treeText(T,st.tr.path,Z),pre:[3,1,0],done:false,created:today()}; cases.push(nc); save(); st.id=nc.id; st.tab='list'; toast('사건대장에 기록했습니다 · 기한을 정해 주세요'); go('detail'); }
+  else if(a==='saveoutcome'&&c){ c.outcome=$('#c-outcome').value; save(); toast('처리 결과를 기록했습니다'); render(); }
+  else if(a==='redraft'){ readAn(); redraft(); }
+  else if(a==='savedraft'&&c){ c.draft=$('#c-draft').value; save(); toast('초안을 저장했습니다'); }
+  else if(a==='copycdraft'&&c){ copy($('#c-draft').value,'초안을 복사했습니다'); }
   else if(a==='cancel'){ go(st.draft&&st.draft.id?'detail':st.tab); }
   else if(a==='saveform') commit();
   else if(a==='goback') go(st.tab);
   else if(a==='edit'&&c){ st.draft={...c, pre:[...(c.pre||[])]}; go('form'); }
   else if(a==='toggle'&&c){ c.done=!c.done; save(); toast(c.done?'완료로 표시했습니다':'진행 중으로 돌렸습니다'); render(); }
   else if(a==='del'&&c){ modal(`<b>이 사건을 삭제할까요?</b><p class="small">${esc(c.title)} · 되돌릴 수 없습니다.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="mclose">취소</button><button class="btn" style="background:var(--red)" data-act="delok">삭제</button></div>`); }
-  else if(a==='delok'){ cases=cases.filter(x=>x.id!==st.id); save(); closeModal(); toast('삭제했습니다'); go(st.tab); }
+  else if(a==='delok'){ const did=st.id; attachOf(did).then(xs=>xs.forEach(r=>IDB.del(r.id))); cases=cases.filter(x=>x.id!==st.id); save(); closeModal(); toast('삭제했습니다'); go(st.tab); }
   else if(a==='ics'&&c){ const ok=download('mymanager-'+due(c)+'.ics', ics(c), 'text/calendar'); if(ok!==null) toast(ok?'일정 파일을 받았습니다. 열어서 캘린더에 추가하세요':'다운로드가 막혀 있습니다'); }
   else if(a==='copyno'&&c) copy(c.no,'사건번호를 복사했습니다');
   else if(a==='mclose') closeModal();
@@ -392,8 +824,18 @@ document.addEventListener('click', e=>{
   else if(a==='lockoff') modal(`<b>잠금을 끌까요?</b><p class="small">데이터가 암호화 없이 저장됩니다.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="mclose">취소</button><button class="btn" data-act="lockoffok">끄기</button></div>`);
   else if(a==='lockoffok'){ disableLock().then(()=>{ closeModal(); toast('잠금을 껐습니다'); render(); }); }
   else if(a==='locknow') lockNow();
+  else if(a==='install' && installEvt){ installEvt.prompt(); installEvt.userChoice.then(ch=>{ installEvt=null; if(instOpen){ closeModal(); instOpen=false; if(ch&&ch.outcome!=='accepted') maybeTour(); } render(); }); }
+  else if(a==='instlater'){ closeModal(); instOpen=false; maybeTour(); }
+  else if(a==='instsheet'){ openInstSheet(); }
+  else if(a==='copyurl'){ copy(APP_URL,'앱 주소를 복사했습니다'); }
+  else if(a==='shareurl'){ if(navigator.share) navigator.share({title:'나의매니저', text:'나의매니저 앱 주소 (휴대폰에서 열면 설치 안내가 뜹니다)', url:APP_URL}).catch(()=>{}); else copy(APP_URL,'앱 주소를 복사했습니다'); }
+  else if(a==='tour'){ startTour(); }
+  else if(a==='tournext'){ tourI++; if(tourI>=TOUR.length) endTour(); else showTour(); }
+  else if(a==='tourskip'){ endTour(); }
+  else if(a==='insthide'){ prefs.installHide=true; savePrefs(); render(); }
+  else if(a==='openext'){ if(isAndroid) location.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end'; else location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href); }
   else if(a==='wipe') modal(`<b>모든 사건을 지울까요?</b><p class="small">백업이 없으면 되돌릴 수 없습니다.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="mclose">취소</button><button class="btn" style="background:var(--red)" data-act="wipeok">모두 지우기</button></div>`);
-  else if(a==='wipeok'){ cases=[]; ls.del(EKEY); ls.del(KEY); key=null; salt=null; closeModal(); toast('모두 지웠습니다'); render(); }
+  else if(a==='wipeok'){ IDB.clear().catch(()=>{}); cases=[]; ls.del(EKEY); ls.del(KEY); key=null; salt=null; closeModal(); toast('모두 지웠습니다'); render(); }
   else if(a==='sample'){
     const t0=today();
     const mk=(rule,start,o)=>{ const r=R(rule), k=r.n?calc(r,start):null; return {id:uid(),rule,start,manual:'',cat:r.cat,pre:r.must?[14,7,3,1,0]:[3,1,0],done:false,created:t0,rec:k?k.rec:'',exp:k?k.exp:'',court:'',party:'',memo:'',...o}; };
@@ -406,6 +848,12 @@ document.addEventListener('click', e=>{
 });
 document.addEventListener('change', e=>{
   const t=e.target;
+  if(t.id==='an-cam'||t.id==='an-file'){ const fs=[...t.files]; Promise.all(fs.map(fileToImg)).then(xs=>{ st.an.imgs.push(...xs); toast(xs.length+'장을 올렸습니다'); render(); }).catch(()=>toast('사진을 읽지 못했습니다')); return; }
+  if(t.id==='att-add' && t.files[0]){ fileToImg(t.files[0]).then(o=>{ st.an=AN0(); st.an.imgs=[o]; st.an.step='blur'; st.an.attachTo=st.id; toast('가릴 곳을 표시한 뒤 저장하세요'); st.tab='ai'; go('an'); }); return; }
+  if(t.id==='an-hint'){ st.an.hint=t.value; return; }
+  if(t.id==='an-served'){ st.an.res.servedDate=t.value; render(); return; }
+  if(t.id==='an-dl'){ st.an.dl=t.value; render(); return; }
+  if(/^k-/.test(t.id)){ const f=t.id.slice(2); keys[f]= t.type==='checkbox'?t.checked:t.value.trim(); save(); toast('저장했습니다'); return; }
   if(t.id==='f-rule'){ readForm(); const r=R(t.value); st.draft.rule=t.value; st.draft.cat=r.cat; if(r.must) st.draft.pre=[...new Set([...st.draft.pre,...MUSTPRE])]; render(); }
   else if(t.id==='f-start'||t.id==='f-manual'){ readForm(); render(); }
   else if(t.dataset.pre!==undefined){ const p=+t.dataset.pre; st.draft.pre = t.checked?[...new Set([...st.draft.pre,p])]:st.draft.pre.filter(x=>x!==p); }
@@ -414,7 +862,7 @@ document.addEventListener('change', e=>{
   else if(t.id==='lockafter'){ prefs.lockAfter=+t.value; savePrefs(); }
   else if(t.id==='imp' && t.files[0]){ t.files[0].text().then(async x=>{ try{ const j=JSON.parse(x); if(j.enc){ { modal(`<b>암호화된 백업입니다</b><p class="small">백업할 때의 PIN을 넣어 주세요.</p><form id="impf"><input id="imppin" type="password" inputmode="numeric" autocomplete="off" style="width:100%;min-height:48px;font-size:20px;border:1px solid #C5CBD6;border-radius:10px;text-align:center"><button class="btn" style="margin-top:10px">불러오기</button></form>`); prompt2.box=j.enc; return; } } if(!Array.isArray(j.cases)) throw 0; const ids=new Set(cases.map(c=>c.id)); const add2=j.cases.filter(c=>c&&c.id&&!ids.has(c.id)); cases=cases.concat(add2); save(); toast(add2.length+'건을 불러왔습니다'); render(); }catch(err){ toast('나의매니저 백업 파일이 아닙니다'); } }); }
 });
-document.addEventListener('input', e=>{ if(e.target.id==='q'){ st.q=e.target.value; const pos=e.target.selectionStart; render(); const q=$('#q'); q.focus(); q.setSelectionRange(pos,pos); } });
+document.addEventListener('input', e=>{ if(e.target.id==='an-text'){ st.an.text=e.target.value; return; } if(e.target.id==='an-draft'){ st.an.draft=e.target.value; return; } if(e.target.id==='q'){ st.q=e.target.value; const pos=e.target.selectionStart; render(); const q=$('#q'); q.focus(); q.setSelectionRange(pos,pos); } });
 const prompt2 = {};
 document.addEventListener('submit', async e=>{
   e.preventDefault(); const f=e.target;
@@ -426,7 +874,8 @@ $('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(
 
 if('serviceWorker' in navigator && location.protocol==='https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.includes('claudeusercontent')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
-window.__mm = {calc, R, HOL, off, get cases(){return cases;}};
+setTimeout(autoInstall, 700);
+window.__mm = {calc, R, HOL, off, st, get cases(){return cases;}};
 }
 </script>
 </body>
