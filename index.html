@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>나의매니저</title>
+<meta name="claude:search" content="나의매니저는 송달받은 법원 서류와 민원의 제출 기한을 자동으로 계산하고 관리하는 개인용 법무 기한 관리 앱입니다. 서류 종류와 송달일을 넣으면 1주·2주·30일 기한과 주말·공휴일 연장을 계산하고, 기한이 없는 서류는 직접 날짜를 정합니다. 사건대장, 캘린더 알림 등록, 서식 복사, 백업 기능이 있는 남색 톤의 모바일 앱 화면입니다.">
+<meta name="theme-color" content="#1F3A68">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="나의매니저">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{color-scheme:light;--navy:#1F3A68;--ink:#14213D;--mute:#5B6475;--line:#E1E4EA;--bg:#F4F5F7;--red:#B42318;--amb:#8A4B08;--grn:#1C4F3E}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#DDE2EA;color:var(--ink);font:15px/1.55 -apple-system,'Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{max-width:560px;margin:0 auto;min-height:100dvh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.top{background:var(--navy);color:#fff;padding:18px 16px 16px;padding-top:max(18px,env(safe-area-inset-top))}
+.top small{display:block;color:#C9D3E6;font-size:12px}
+.top h1{margin:0;font-size:22px;line-height:1.25}
+.bar{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:4px;padding:8px 10px 8px 4px;padding-top:max(8px,env(safe-area-inset-top));position:sticky;top:0;z-index:3}
+.bar h2{margin:0;font-size:17px;flex:1}
+.ib{width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;border-radius:10px}
+main{flex:1;padding:0 0 96px}
+.card{background:#fff;border-radius:14px;padding:14px;margin:12px 12px 0}
+.card h3{margin:0 0 8px;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.red{background:var(--red);color:#fff}.amb{background:#FFF4E5;color:var(--amb)}.grn{background:#E8F3EE;color:var(--grn)}.blu{background:#EEF2F8;color:var(--navy)}.gry{background:#EEF0F3;color:var(--mute)}
+.small{font-size:12.5px;color:var(--mute)}
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:12px;border:0;background:var(--navy);color:#fff;font-weight:700;padding:0 16px;width:100%}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid #C5CBD6}
+.btn.warn{background:#fff;color:var(--red);border:1px solid #F1B4AE}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:12px 12px 0;scrollbar-width:none}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid #C5CBD6;background:#fff;font-size:13px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:4}
+.tabs button{border:0;background:none;min-height:60px;font-size:11.5px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tabs button[aria-current=page]{color:var(--navy);font-weight:700}
+.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(76px + env(safe-area-inset-bottom));z-index:4;height:54px;padding:0 20px;border-radius:27px;border:0;background:var(--navy);color:#fff;font-weight:700;box-shadow:0 8px 20px rgba(20,33,61,.3);display:flex;align-items:center;gap:6px}
+.case{display:block;width:calc(100% - 24px);text-align:left;border:0;background:#fff;border-radius:14px;padding:14px;margin:10px 12px 0;border-left:5px solid var(--c,#C5CBD6)}
+.case b{font-size:15px;display:block;margin:3px 0}
+.dd{font-size:20px;font-weight:900;line-height:1}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:13px;font-weight:700}
+.field input,.field select,.field textarea{min-height:46px;border:1px solid #C5CBD6;border-radius:10px;padding:8px 12px;font-size:16px;font-weight:400;background:#fff;width:100%}
+.calc{background:#F4F7FB;border:1px solid #D6DFEC;border-radius:12px;padding:12px;margin-top:12px}
+.kv{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 10px;font-size:13.5px;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0;font-weight:700}
+.chk{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px}
+.chk input{width:20px;height:20px;accent-color:var(--navy)}
+.banner{margin:12px 12px 0;border-radius:14px;padding:12px 14px;background:#FDECEA;border:1px solid #F1B4AE;color:#5A1A14;font-size:13.5px}
+.empty{text-align:center;color:var(--mute);padding:36px 20px}
+.toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--ink);color:#fff;border-radius:12px;padding:11px 16px;font-size:13.5px;opacity:0;transition:.25s;pointer-events:none;z-index:9;max-width:90%}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:rgba(20,33,61,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.modal.on{display:flex}
+.modal>div{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+#shield{position:fixed;inset:0;background:var(--navy);z-index:20;display:none;align-items:center;justify-content:center;color:#fff;font-weight:700}
+body.hid #shield{display:flex}
+.lock{min-height:100dvh;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}
+.lock input{width:220px;min-height:54px;border-radius:12px;border:0;text-align:center;font-size:24px;letter-spacing:8px;color:var(--ink)}
+pre.tpl{white-space:pre-wrap;font:13px/1.7 inherit;background:#F4F5F7;border-radius:10px;padding:12px;margin:8px 0 0;max-height:320px;overflow:auto}
+</style>
+<div class="app">
+  <div id="view"></div>
+  <nav class="tabs" aria-label="메뉴">
+    <button data-tab="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>기한</button>
+    <button data-tab="list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>사건대장</button>
+    <button data-tab="tpl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4"/></svg>서식·규칙</button>
+    <button data-tab="set"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>설정</button>
+  </nav>
+  <div id="shield">나의매니저</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal" id="modal" role="dialog" aria-modal="true"><div id="mbody"></div></div>
+</div>
+
+<script>
+{
+/* ---------- 공휴일 (관공서의 공휴일에 관한 규정 · 대체공휴일 포함) ---------- */
+const HOL = {
+  '2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴','2026-03-01':'삼일절','2026-03-02':'대체공휴일',
+  '2026-05-01':'노동절','2026-05-05':'어린이날','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거일','2026-06-06':'현충일',
+  '2026-07-17':'제헌절','2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석 연휴','2026-09-25':'추석','2026-09-26':'추석 연휴',
+  '2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절',
+  '2027-01-01':'신정','2027-02-06':'설날 연휴','2027-02-07':'설날','2027-02-08':'설날 연휴','2027-02-09':'대체공휴일','2027-03-01':'삼일절',
+  '2027-05-01':'노동절','2027-05-03':'대체공휴일','2027-05-05':'어린이날','2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-07-17':'제헌절','2027-07-19':'대체공휴일',
+  '2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴','2027-10-03':'개천절','2027-10-04':'대체공휴일',
+  '2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'
+};
+const HOL_END = '2027-12-31';
+
+/* ---------- 기한 규칙 ---------- */
+const CAT = {exec:['압류·집행 서류','#6B4FA0'],civil:['고객 민원 대응','#2F7D63'],suit:['계약·자문·소송','#B45309'],debt:['미수채권 회수','#1F3A68'],etc:['기타','#5B6475']};
+const RULES = [
+  {id:'stmt',name:'진술최고 회신 (압류·추심명령)',n:7,cat:'exec',base:'압류명령 송달일',law:'민사집행법 제237조',must:1},
+  {id:'xq',name:'집행절차 즉시항고',n:7,cat:'exec',base:'재판 고지일',law:'민사집행법 제15조',must:1},
+  {id:'iq',name:'즉시항고 (결정·명령)',n:7,cat:'suit',base:'재판 고지일',law:'민사소송법 제444조',must:1},
+  {id:'po',name:'지급명령 이의신청',n:14,cat:'suit',base:'지급명령 송달일',law:'민사소송법 제470조',must:1},
+  {id:'rc',name:'이행권고결정 이의신청',n:14,cat:'suit',base:'결정서 송달일',law:'소액사건심판법 제5조의4',must:1},
+  {id:'sr',name:'화해권고결정 이의신청',n:14,cat:'suit',base:'결정서 송달일',law:'민사소송법 제226조',must:1},
+  {id:'md',name:'조정을 갈음하는 결정 이의신청',n:14,cat:'suit',base:'결정서 송달일',law:'민사조정법 제34조',must:1},
+  {id:'ap',name:'항소',n:14,cat:'suit',base:'판결서 송달일',law:'민사소송법 제396조',must:1},
+  {id:'sp',name:'상고',n:14,cat:'suit',base:'판결서 송달일',law:'민사소송법 제425조·제396조',must:1},
+  {id:'an',name:'답변서 제출',n:30,cat:'suit',base:'소장 부본 송달일',law:'민사소송법 제256조',must:1},
+  {id:'co',name:'보정명령·석명 등 (법원이 정한 기한)',n:0,cat:'suit',base:'명령서에 적힌 날',law:'명령서 기재 기한'},
+  {id:'cv',name:'민원 회신 (금감원 이첩 등)',n:0,cat:'civil',base:'공문에 적힌 날',law:'공문 기재 기한'},
+  {id:'tx',name:'체납압류 통지 (세무서·지자체)',n:0,cat:'exec',base:'통지서에 적힌 날',law:'통지서 기재 기한'},
+  {id:'lt',name:'내용증명 회신',n:0,cat:'civil',base:'직접 정함',law:'법정 기한 없음'},
+  {id:'dc',name:'미수채권 단계 (독촉·지급명령 신청 등)',n:0,cat:'debt',base:'직접 정함',law:'내부 기한'},
+  {id:'ot',name:'기타',n:0,cat:'etc',base:'직접 정함',law:'직접 입력'}
+];
+const R = id => RULES.find(r=>r.id===id) || RULES[RULES.length-1];
+const PRE = [[14,'D-14'],[7,'D-7'],[3,'D-3'],[1,'D-1'],[0,'당일']];
+const MUSTPRE = [7,3,1,0];
+
+/* ---------- 날짜 계산 ---------- */
+const pd = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const ds = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add = (s,n) => { const d=pd(s); d.setDate(d.getDate()+n); return ds(d); };
+const today = () => ds(new Date());
+const off = s => { const w=pd(s).getDay(); return w===0||w===6||!!HOL[s]; };
+const offName = s => HOL[s] || (pd(s).getDay()===0?'일요일':pd(s).getDay()===6?'토요일':'');
+const WK = ['일','월','화','수','목','금','토'];
+const kd = s => { if(!s) return '-'; const d=pd(s); return d.getFullYear()+'. '+(d.getMonth()+1)+'. '+d.getDate()+'.('+WK[d.getDay()]+')'; };
+const diff = s => Math.round((pd(s)-pd(today()))/864e5);
+const dlabel = n => n===0?'D-day':n>0?'D-'+n:'D+'+(-n);
+
+function calc(rule, start){
+  if(!rule.n || !start) return null;
+  const last = add(start, rule.n);
+  let exp = last; const skipped=[];
+  while(off(exp)){ skipped.push(exp); exp = add(exp,1); }
+  let rec = last;
+  while(off(rec)) rec = add(rec,-1);
+  return {last, exp, rec, skipped, outOfRange: exp > HOL_END || last > HOL_END};
+}
+function due(c){ return c.rec || c.manual; }
+
+/* ---------- 저장 ---------- */
+const KEY = 'mymanager.v1.cases', EKEY = 'mymanager.v1.enc', PKEY = 'mymanager.v1.prefs';
+const ls = { get:k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:(k,v)=>{ try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } }, del:k=>{ try{ localStorage.removeItem(k); }catch(e){} } };
+let prefs = {calPrivate:true, maskList:true, lockAfter:60};
+try { Object.assign(prefs, JSON.parse(ls.get(PKEY)||'{}')); } catch(e){}
+const savePrefs = () => ls.set(PKEY, JSON.stringify(prefs));
+let cases = [], key = null, locked = false, fails = 0, waitUntil = 0;
+const te = new TextEncoder(), td = new TextDecoder();
+const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+const ub = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
+async function derive(pin, salt){
+  const base = await crypto.subtle.importKey('raw', te.encode(pin), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:250000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function seal(obj, k, salt){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, k, te.encode(JSON.stringify(obj)));
+  return {salt:b64(salt), iv:b64(iv), ct:b64(ct)};
+}
+async function unseal(box, k){ return JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM', iv:ub(box.iv)}, k, ub(box.ct)))); }
+let salt = null;
+if (ls.get(EKEY)) { locked = true; try { salt = ub(JSON.parse(ls.get(EKEY)).salt); } catch(e){} }
+else { try { cases = JSON.parse(ls.get(KEY)||'[]'); } catch(e){ cases = []; } }
+let saving = Promise.resolve();
+const save = () => {
+  if (key) { saving = saving.then(()=>seal(cases, key, salt)).then(b=>{ if(!ls.set(EKEY, JSON.stringify(b))) toast('저장 공간이 막혀 있습니다. 백업을 받아 두세요.'); }); }
+  else if (!ls.set(KEY, JSON.stringify(cases))) toast('이 브라우저에는 저장되지 않습니다. 설정에서 백업을 받아 두세요.');
+};
+async function enableLock(pin){
+  salt = crypto.getRandomValues(new Uint8Array(16)); key = await derive(pin, salt);
+  ls.set(EKEY, JSON.stringify(await seal(cases, key, salt))); ls.del(KEY);
+}
+async function disableLock(){ ls.set(KEY, JSON.stringify(cases)); ls.del(EKEY); key = null; salt = null; }
+async function unlock(pin){
+  if (Date.now() < waitUntil) { toast(Math.ceil((waitUntil-Date.now())/1000)+'초 뒤에 다시 시도하세요'); return; }
+  try { const box = JSON.parse(ls.get(EKEY)); const k = await derive(pin, ub(box.salt)); cases = await unseal(box, k); key = k; salt = ub(box.salt); locked = false; fails = 0; render(); }
+  catch(e){ fails++; if (fails >= 5) { waitUntil = Date.now()+30000; fails = 0; toast('5번 틀렸습니다. 30초 뒤에 다시 시도하세요'); } else toast('PIN이 맞지 않습니다'); const i=document.getElementById('pin'); if(i){ i.value=''; i.focus(); } }
+}
+function lockNow(){ if (!ls.get(EKEY)) return; cases = []; key = null; locked = true; closeModal(); render(); }
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); if (ls.get(EKEY)) document.body.classList.add('hid'); }
+  else { document.body.classList.remove('hid'); if (ls.get(EKEY) && !locked && Date.now()-hiddenAt >= prefs.lockAfter*1000) lockNow(); }
+});
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- 화면 상태 ---------- */
+const st = {tab:'home', view:'home', id:null, f:'open', cat:'all', q:'', draft:null};
+const $ = s => document.querySelector(s);
+const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tt; const toast = t => { const e=$('#toast'); e.textContent=t; e.classList.add('on'); clearTimeout(tt); tt=setTimeout(()=>e.classList.remove('on'),2200); };
+const back = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const tone = n => n==null?'gry':n<0?'red':n<=3?'red':n<=7?'amb':'blu';
+
+const mask = s => prefs.maskList ? String(s||'').replace(/([가-힣])[가-힣]{1,3}(?=\s|$|[^가-힣])/g,(m,a)=>a+'○'.repeat(m.length-1)) : s;
+function caseCard(c){
+  const r=R(c.rule), d=due(c), n=d?diff(d):null, cc=CAT[c.cat]||CAT.etc;
+  return `<button class="case" data-open="${c.id}" style="--c:${cc[1]}">
+    <div class="row"><span class="small">${esc(cc[0])} · ${esc(r.name.replace(/ \(.*\)/,''))}</span>${c.done?'<span class="pill grn">완료</span>':d?`<span class="pill ${tone(n)}">${dlabel(n)}</span>`:'<span class="pill gry">기한 미정</span>'}</div>
+    <b>${esc(c.title||'(제목 없음)')}</b>
+    <div class="row small"><span>${esc(c.no||'')}${c.party&&!prefs.maskList?' · '+esc(c.party):''}</span><span>${d?(c.rec?'권장 제출 ':'기한 ')+kd(d):''}</span></div>
+  </button>`;
+}
+
+const V = {
+  home(){
+    const open = cases.filter(c=>!c.done && due(c)).sort((a,b)=>due(a)<due(b)?-1:1);
+    const nodue = cases.filter(c=>!c.done && !due(c));
+    const urgent = open.filter(c=>diff(due(c))<=3);
+    return `<header class="top"><small>나의매니저 · 내 법무 기한</small><h1>${kd(today())}</h1></header>
+    ${urgent.length?`<div class="banner"><b>급한 기한 ${urgent.length}건</b> · ${urgent.slice(0,3).map(c=>esc(c.title)+' '+dlabel(diff(due(c)))).join(', ')}</div>`:''}
+    ${nodue.length?`<div class="banner" style="background:#FFF4E5;border-color:#F2C98A;color:#6B4A1E"><b>기한을 정하지 않은 사건 ${nodue.length}건</b> · 눌러서 날짜를 넣어 주세요</div>`:''}
+    ${open.length||nodue.length ? `<div style="padding:14px 16px 0" class="small">다가오는 순서</div>`+[...open,...nodue].map(caseCard).join('') :
+      `<div class="empty"><p style="font-size:16px;color:var(--ink);font-weight:700;margin:0 0 6px">등록된 기한이 없습니다</p><p style="margin:0 0 16px">받은 서류를 등록하면 기한을 계산해 드립니다.</p><button class="btn ghost" data-act="sample" style="max-width:240px;margin:0 auto">예시 사건 3건 넣어 보기</button></div>`}`;
+  },
+  list(){
+    let xs = cases.filter(c=> st.f==='all' || (st.f==='open'?!c.done:c.done));
+    if(st.cat!=='all') xs = xs.filter(c=>c.cat===st.cat);
+    if(st.q) xs = xs.filter(c=>(c.title+c.no+c.party+c.memo).includes(st.q));
+    xs.sort((a,b)=>(due(a)||'9')<(due(b)||'9')?-1:1);
+    return `<div class="bar"><h2 style="padding-left:12px">사건대장</h2><span class="small" style="padding-right:8px">${xs.length}건</span></div>
+    <div style="padding:12px 12px 0"><input type="search" autocomplete="off" id="q" value="${esc(st.q)}" placeholder="제목·사건번호·상대방 검색" aria-label="검색" style="width:100%;min-height:46px;border:1px solid #C5CBD6;border-radius:10px;padding:0 12px;font-size:16px"></div>
+    <div class="chips">${[['open','진행'],['done','완료'],['all','전체']].map(x=>`<button class="chip" data-f="${x[0]}" aria-pressed="${st.f===x[0]}">${x[1]}</button>`).join('')}<span style="width:8px;flex:none"></span>${[['all','모든 범주'],...Object.entries(CAT).map(([k,v])=>[k,v[0]])].map(x=>`<button class="chip" data-cat="${x[0]}" aria-pressed="${st.cat===x[0]}">${x[1]}</button>`).join('')}</div>
+    ${xs.length?xs.map(caseCard).join(''):'<div class="empty">해당하는 사건이 없습니다.</div>'}`;
+  },
+  form(){
+    const d = st.draft, r = R(d.rule), c = calc(r, d.start);
+    const must = r.must, pre = must ? [...new Set([...d.pre,...MUSTPRE])] : d.pre;
+    return `<div class="bar"><button class="ib" data-act="cancel" aria-label="뒤로">${back}</button><h2>${d.id?'사건 수정':'새 사건 등록'}</h2></div>
+    <div class="card">
+      <label class="field">받은 서류 종류<select id="f-rule">${Object.entries(CAT).map(([k,v])=>`<optgroup label="${v[0]}">${RULES.filter(x=>x.cat===k).map(x=>`<option value="${x.id}" ${x.id===d.rule?'selected':''}>${x.name}${x.n?' · '+(x.n%7===0&&x.n<30?x.n/7+'주':x.n+'일'):' · 직접 입력'}</option>`).join('')}</optgroup>`).join('')}</select></label>
+      ${r.n ? `<label class="field">${esc(r.base)}<input type="date" id="f-start" value="${esc(d.start)}"></label>
+      ${c?`<div class="calc">
+        <div class="row" style="margin-bottom:8px"><b style="font-size:14px">${r.n%7===0&&r.n<30?r.n/7+'주':r.n+'일'} 기한 · 자동 계산</b>${must?'<span class="pill red">불변·필수</span>':''}</div>
+        <dl class="kv"><dt>계산상 말일</dt><dd>${kd(c.last)}</dd>
+        ${c.skipped.length?`<dt>만료일</dt><dd>${kd(c.exp)} <span class="small" style="font-weight:400">· ${c.skipped.map(offName).join('·')}로 연장</span></dd>`:''}
+        <dt>권장 제출일</dt><dd style="color:var(--red)">${kd(c.rec)} · ${dlabel(diff(c.rec))}</dd></dl>
+        <div class="small" style="margin-top:8px">${esc(r.law)} · 송달 다음 날부터 셉니다. 말일이 토·일·공휴일이면 다음 날 만료(민법 제161조)지만, 알림은 권장 제출일 기준입니다.</div>
+        ${c.outOfRange?'<div class="small" style="color:var(--red);margin-top:6px">2028년 이후 공휴일은 아직 앱에 없습니다. 만료일을 직접 확인하세요.</div>':''}
+        ${diff(c.rec)<0?'<div class="small" style="color:var(--red);margin-top:6px;font-weight:700">권장 제출일이 이미 지났습니다. 만료일을 바로 확인하세요.</div>':''}
+      </div>`:''}` :
+      `<label class="field">기한 (${esc(r.base)})<input type="date" id="f-manual" value="${esc(d.manual||'')}"></label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${[3,7,14,30].map(n=>`<button class="chip" data-plus="${n}">오늘+${n}일</button>`).join('')}</div>
+      ${d.manual&&off(d.manual)?`<div class="small" style="color:var(--amb);margin-top:6px">${kd(d.manual)}은 ${offName(d.manual)}입니다. 날짜를 다시 확인하세요.</div>`:''}
+      ${!d.manual?'<div class="small" style="color:var(--red);margin-top:6px">기한을 넣어야 알림이 걸립니다. 모르면 상대가 요구한 날이나 내 목표일을 넣어 두세요.</div>':''}`}
+    </div>
+    <div class="card">
+      <label class="field" style="margin-top:0">제목<input autocomplete="off" id="f-title" value="${esc(d.title)}" placeholder="예: 추심금 청구 — 회사 피고"></label>
+      <label class="field">사건번호·문서번호<input autocomplete="off" id="f-no" value="${esc(d.no)}" placeholder="예: 2026가단12345"></label>
+      <label class="field">법원·기관<input autocomplete="off" id="f-court" value="${esc(d.court)}" placeholder="예: 인천지방법원"></label>
+      <label class="field">상대방<input autocomplete="off" id="f-party" value="${esc(d.party)}" placeholder="예: 원고 김○○"></label>
+      <label class="field">업무 범주<select id="f-cat">${Object.entries(CAT).map(([k,v])=>`<option value="${k}" ${k===d.cat?'selected':''}>${v[0]}</option>`).join('')}</select></label>
+      <label class="field">메모<textarea autocomplete="off" id="f-memo" rows="3" placeholder="처리 방향, 확인할 것">${esc(d.memo)}</textarea></label>
+    </div>
+    <div class="card"><h3>알림 시점 <span class="small" style="font-weight:400">· 캘린더에 함께 등록됩니다</span></h3>
+      ${PRE.map(p=>{ const lock=must&&MUSTPRE.includes(p[0]); return `<label class="chk"><input type="checkbox" data-pre="${p[0]}" ${pre.includes(p[0])?'checked':''} ${lock?'disabled':''}>${p[1]} 오전 9시${lock?' <span class="pill red">필수</span>':''}</label>`; }).join('')}
+    </div>
+    <div style="padding:16px 12px 0"><button class="btn" data-act="saveform">저장</button></div>`;
+  },
+  detail(){
+    const c = cases.find(x=>x.id===st.id); if(!c){ st.view='home'; return V.home(); }
+    const r=R(c.rule), d=due(c), n=d?diff(d):null, cc=CAT[c.cat]||CAT.etc, k=c.rule&&r.n?calc(r,c.start):null;
+    return `<div class="bar"><button class="ib" data-act="goback" aria-label="뒤로">${back}</button><h2>${esc(c.title||'사건')}</h2><button class="ib" data-act="edit" aria-label="수정"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button></div>
+    <div class="card" style="border-top:5px solid ${cc[1]}">
+      <div class="row"><span class="small">${esc(cc[0])} · ${esc(r.name)}</span>${c.done?'<span class="pill grn">완료</span>':''}</div>
+      ${d?`<div class="row" style="margin-top:10px"><div><div class="small">${c.rec?'권장 제출일':'기한'}</div><b style="font-size:17px">${kd(d)}</b></div><span class="dd" style="color:${n<=3?'var(--red)':n<=7?'var(--amb)':'var(--navy)'}">${dlabel(n)}</span></div>`:'<div class="banner" style="margin:10px 0 0">기한이 없습니다. 수정에서 날짜를 넣어 주세요.</div>'}
+      ${k?`<dl class="kv" style="margin-top:10px"><dt>${esc(r.base)}</dt><dd>${kd(c.start)}</dd><dt>계산상 말일</dt><dd>${kd(k.last)}</dd><dt>만료일</dt><dd>${kd(k.exp)}${k.skipped.length?' <span class="small" style="font-weight:400">(연장)</span>':''}</dd></dl><div class="small" style="margin-top:6px">${esc(r.law)}</div>`:''}
+    </div>
+    <div class="card"><dl class="kv">${[['사건번호',c.no],['법원·기관',c.court],['상대방',c.party]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd style="font-weight:500">${esc(x[1])}</dd>`).join('')||'<dt>정보</dt><dd style="font-weight:400" class="small">입력한 정보 없음</dd>'}</dl>
+      ${c.memo?`<p style="margin:10px 0 0;white-space:pre-wrap;font-size:14px">${esc(c.memo)}</p>`:''}</div>
+    <div class="card"><h3>알림</h3><div class="small">${(c.pre||[]).sort((a,b)=>b-a).map(p=>p?'D-'+p:'당일').join(' · ')||'없음'} · 오전 9시</div>
+      <button class="btn" data-act="ics" style="margin-top:10px" ${d?'':'disabled'}>휴대폰 캘린더에 알림 등록</button>
+      <div class="small" style="margin-top:6px">일정 파일을 열면 캘린더 앱에 알림이 붙은 일정이 추가됩니다. 앱을 안 열어도 알림이 옵니다.</div></div>
+    <div class="card"><h3>법원 사건 확인</h3>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="copyno" ${c.no?'':'disabled'}>사건번호 복사</button><a class="btn ghost" href="https://www.scourt.go.kr" target="_blank" rel="noopener" style="text-decoration:none">대법원 사이트 열기</a></div>
+      <div class="small" style="margin-top:6px">사건번호를 복사한 뒤 대법원 사이트의 '나의 사건검색'에 붙여 넣으세요.</div></div>
+    <div style="padding:16px 12px 0;display:grid;gap:8px"><button class="btn ${c.done?'ghost':''}" data-act="toggle">${c.done?'다시 진행 중으로':'처리 완료로 표시'}</button><button class="btn warn" data-act="del">삭제</button></div>`;
+  },
+  tpl(){
+    return `<div class="bar"><h2 style="padding-left:12px">서식·기한 규칙</h2></div>
+    ${TPL.map((t,i)=>`<div class="card"><div class="row"><b>${t[0]}</b><button class="chip" data-tpl="${i}">보기·복사</button></div><div class="small">${t[1]}</div></div>`).join('')}
+    <div class="card"><h3>기한 자동 분류 규칙</h3>${RULES.map(r=>`<div class="row" style="padding:7px 0;border-top:1px solid #EEF0F3;align-items:flex-start"><span style="font-size:13.5px">${r.name}<span class="small" style="display:block">${r.base} · ${r.law}</span></span><span class="pill ${r.n?(r.n<30?'red':'amb'):'gry'}">${r.n?(r.n%7===0&&r.n<30?r.n/7+'주':r.n+'일'):'직접'}</span></div>`).join('')}
+    <p class="small" style="margin:10px 0 0">송달 다음 날부터 세고, 말일이 토·일·공휴일이면 다음 날 만료(민법 제161조). 공휴일은 2026~2027년이 들어 있습니다.</p></div>`;
+  },
+  set(){
+    return `<div class="bar"><h2 style="padding-left:12px">설정</h2></div>
+    <div class="card"><h3>보안</h3>
+      <div class="row" style="min-height:44px"><span>앱 잠금 (PIN·암호화)</span>${ls.get(EKEY)?'<span class="pill grn">켜짐</span>':'<span class="pill gry">꺼짐</span>'}</div>
+      ${ls.get(EKEY)?`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px"><button class="btn ghost" data-act="locknow">지금 잠그기</button><button class="btn ghost" data-act="lockoff">잠금 끄기</button></div>
+      <label class="field">자동 잠금<select id="lockafter">${[[0,'앱을 나가면 바로'],[60,'1분 뒤'],[300,'5분 뒤']].map(x=>`<option value="${x[0]}" ${prefs.lockAfter==x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label>`:`<button class="btn" data-act="lockon" style="margin-top:6px">PIN 잠금 켜기</button>`}
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="p-cal" ${prefs.calPrivate?'checked':''}>캘린더에는 사건명·사건번호 없이 '법무 기한'으로만 등록</label>
+      <label class="chk"><input type="checkbox" id="p-mask" ${prefs.maskList?'checked':''}>목록 화면에 상대방 이름 숨기기</label>
+      <div class="small" style="margin-top:6px;line-height:1.6">이 앱은 어떤 서버로도 데이터를 보내지 않고, 방문 통계·외부 글꼴도 쓰지 않습니다. 입력칸은 브라우저 자동완성 기록에 남지 않게 했고, 앱을 나가면 화면을 가립니다.</div></div>
+    <div class="card"><h3>백업 <span class="small" style="font-weight:400">· 데이터는 이 기기에만 저장됩니다</span></h3>
+      <div style="display:grid;gap:8px"><button class="btn" data-act="export">백업 파일 받기</button><button class="btn ghost" data-act="copyjson">백업 내용 복사</button>
+      <label class="btn ghost" style="cursor:pointer">백업 파일 불러오기<input type="file" id="imp" accept="application/json,.json" style="display:none"></label></div>
+      <div class="small" style="margin-top:6px">휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니 가끔 백업 파일을 받아 두세요.</div></div>
+    <div class="card"><h3>공휴일 정보</h3><div class="small">2026년·2027년 공휴일과 대체공휴일, 올해부터 공휴일이 된 노동절(5. 1.)·제헌절(7. 17.)이 반영돼 있습니다. 임시공휴일이 새로 생기면 앱을 갱신해야 합니다.</div></div>
+    <div class="card"><h3>이 앱에 대해</h3><div class="small">나의매니저 1차 버전 · 기한 계산, 수기 기한, 캘린더 알림, 사건대장, 서식. 서류 사진 분석(AI)은 2차에 들어갑니다. 계산된 기한은 참고용이니 중요한 기한은 서류 원문으로 한 번 더 확인하세요.</div></div>
+    <div style="padding:16px 12px 0"><button class="btn warn" data-act="wipe">모든 데이터 지우기</button></div>`;
+  }
+};
+
+const TPL = [
+  ['제3채무자 진술서','진술최고를 받았을 때 · 민사집행법 제237조의 네 가지 항목','사건  2026타채○○○○ 채권압류 및 추심명령\n채권자  ○○○\n채무자  ○○○\n제3채무자  ○○○\n\n제3채무자 진술서\n\n1. 채권을 인정하는지 여부 및 그 한도\n   인정함. 압류명령 송달 당시 금 ○○○원\n2. 채권에 대하여 지급할 의사가 있는지 여부 및 그 한도\n   압류된 범위 안에서 지급할 의사 있음\n3. 채권에 대하여 다른 사람으로부터 청구가 있는지 여부 및 그 종류\n   없음\n4. 다른 채권자에게 채권을 압류당한 사실이 있는지 여부 및 그 청구의 종류\n   없음 / 있음 (사건번호 기재)\n\n2026.  .  .\n제3채무자 ○○○ (인)\n\n○○지방법원 귀중'],
+  ['지급명령 이의신청서','송달 후 2주 안에 · 이유는 적지 않아도 됩니다','지급명령에 대한 이의신청서\n\n사건  2026차○○○○ ○○○\n채권자  ○○○\n채무자  ○○○\n\n위 사건에 관하여 채무자는 2026.  .  . 지급명령 정본을 송달받았으나, 이에 불복하므로 이의신청을 합니다.\n\n2026.  .  .\n채무자 ○○○ (인)\n\n○○지방법원 귀중'],
+  ['답변서 (기본형)','소장 송달 후 30일 안에 · 청구기각을 구하는 기본 틀','답 변 서\n\n사건  2026가단○○○○ ○○○\n원고  ○○○\n피고  ○○○\n\n청구취지에 대한 답변\n1. 원고의 청구를 기각한다.\n2. 소송비용은 원고가 부담한다.\n라는 판결을 구합니다.\n\n청구원인에 대한 답변\n1. 인정하는 사실\n   ○○○\n2. 부인하는 사실\n   ○○○\n3. 피고의 주장\n   ○○○\n\n입증방법\n을 제1호증  ○○○\n\n2026.  .  .\n피고 ○○○ (인)\n\n○○지방법원 귀중'],
+  ['내용증명 회신','법정 기한은 없지만 내가 정한 기한 안에','수신  ○○○\n제목  귀하의 2026.  .  . 자 통지에 대한 회신\n\n1. 귀하께서 요청하신 ○○○ 건을 검토하였습니다.\n2. 확인 결과 ○○○\n3. 따라서 ○○○\n\n2026.  .  .\n발신  ○○○'],
+  ['압류채권 지급 내역 회신','체납압류 통지를 받고 지급한 뒤','수신  ○○세무서장 (징세과)\n제목  채권압류 통지에 따른 지급 내역 회신\n\n1. 귀 서 문서번호 ○○○(2026.  .  .)와 관련입니다.\n2. 당사는 체납자 ○○○의 ○○○ 채권에 대한 압류 통지를 받고 지급정지 조치를 하였습니다.\n3. 압류 금액 금 ○○○원을 2026.  .  . 지정 계좌로 지급하였습니다.\n4. 같은 채권에 대한 다른 압류: 없음 / 있음 (내용)\n\n○○○'],
+  ['민원 회신문','금감원 이첩 민원 등','○○○ 고객님께\n\n먼저 불편을 드린 점 송구하게 생각합니다.\n고객님께서 제기하신 민원을 검토한 결과를 알려 드립니다.\n\n1. 확인 내용\n   ○○○\n2. 처리 근거\n   ○○○\n3. 결론\n   ○○○\n\n추가로 궁금하신 점은 아래 연락처로 문의해 주십시오.\n○○○']
+];
+
+/* ---------- 렌더 ---------- */
+function render(){
+  if (locked) { $('#view').innerHTML = `<div class="lock"><svg width="64" height="64" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#fff" fill-opacity=".12"/><path d="M40 30v-5a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v5" fill="none" stroke="#fff" stroke-width="4"/><rect x="18" y="30" width="64" height="46" rx="7" fill="#fff"/><circle cx="50" cy="56" r="12" fill="#F5A524"/><path d="M44 56l4 4 8-8" fill="none" stroke="#14213D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="font-size:20px">나의매니저가 잠겨 있습니다</b><form id="lockf" style="display:flex;flex-direction:column;gap:12px;align-items:center"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN" placeholder="PIN"><button class="btn" style="background:#fff;color:var(--navy);width:220px">열기</button></form><span style="font-size:12.5px;color:#C9D3E6;text-align:center;max-width:280px">데이터는 이 PIN으로 암호화되어 있습니다. PIN을 잊으면 백업 없이 되살릴 수 없습니다.</span></div>`; document.querySelector('.tabs').style.display='none'; setTimeout(()=>{ const i=$('#pin'); i&&i.focus(); },50); return; }
+  const key = st.view==='home'||st.view==='list'||st.view==='tpl'||st.view==='set' ? st.view : st.view;
+  $('#view').innerHTML = `<main>${V[key]()}</main>${st.view==='home'||st.view==='list'?'<button class="fab" data-act="new"><span style="font-size:22px;line-height:1">+</span> 서류 등록</button>':''}`;
+  document.querySelectorAll('.tabs button').forEach(b=>{ if(b.dataset.tab===st.tab) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  document.querySelector('.tabs').style.display = st.view==='form' ? 'none' : 'grid';
+}
+function go(v){ st.view=v; render(); window.scrollTo(0,0); }
+
+function newDraft(){ return {id:null, rule:'an', start:today(), manual:'', title:'', no:'', court:'', party:'', cat:'suit', memo:'', pre:[14,7,3,1,0]}; }
+function readForm(){
+  const d=st.draft, v=id=>{ const e=$('#'+id); return e?e.value:undefined; };
+  ['title','no','court','party','memo','cat'].forEach(k=>{ const x=v('f-'+k); if(x!==undefined) d[k]=x; });
+  const s=v('f-start'); if(s!==undefined) d.start=s;
+  const m=v('f-manual'); if(m!==undefined) d.manual=m;
+}
+function commit(){
+  readForm(); const d=st.draft, r=R(d.rule);
+  if(r.n && !d.start){ toast(r.base+'을 넣어 주세요'); return; }
+  const c = {...d}; if(!c.title) c.title = r.name.replace(/ \(.*\)/,'') + (c.no?' — '+c.no:'');
+  if(r.n){ const k=calc(r,c.start); c.rec=k.rec; c.exp=k.exp; c.manual=''; } else { c.rec=''; c.exp=''; }
+  if(r.must) c.pre=[...new Set([...c.pre,...MUSTPRE])];
+  if(c.id){ cases = cases.map(x=>x.id===c.id?{...x,...c}:x); } else { c.id=uid(); c.created=today(); c.done=false; cases.push(c); }
+  save(); st.id=c.id; toast(due(c)?'저장했습니다 · '+dlabel(diff(due(c))):'저장했습니다 · 기한을 꼭 넣어 주세요'); st.view='detail'; render(); window.scrollTo(0,0);
+}
+
+/* ---------- 캘린더 파일 ---------- */
+function ics(c){
+  const d=due(c).replace(/-/g,''), r=R(c.rule), now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  const e = s => String(s||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const al = (c.pre||[]).map(p=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e((p?'D-'+p+' ':'오늘 ')+(prefs.calPrivate?'법무 기한':r.name)),'TRIGGER:'+(p?'-P'+p+'D':'PT0M'),'END:VALARM']).flat();
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//mymanager//KO','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+c.id+'@mymanager','DTSTAMP:'+now,
+    'DTSTART:'+d+'T090000','DTEND:'+d+'T093000','SUMMARY:'+e(prefs.calPrivate?'[나의매니저] 법무 기한':'[나의매니저] '+(c.rec?'제출 권장일 · ':'기한 · ')+c.title),
+    'DESCRIPTION:'+e(prefs.calPrivate?'자세한 내용은 나의매니저 앱에서 확인':r.name+(c.no?'\n사건번호 '+c.no:'')+(c.exp?'\n만료일 '+kd(c.exp):'')+'\n'+r.law),...al,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+}
+let inPreview=false; try{ inPreview = window.top!==window; }catch(e){ inPreview=true; }
+function download(name, text, type){
+  if(inPreview){ modal(`<b>미리보기에서는 파일 저장이 막혀 있습니다</b><p class="small">GitHub에 올려 홈 화면에 설치한 나의매니저에서는 캘린더 등록과 백업 파일 받기가 바로 됩니다.</p><button class="btn" data-act="mclose">확인</button>`); return null; }
+  try { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); return true; } catch(e){ return false; }
+}
+function modal(html){ $('#mbody').innerHTML=html; $('#modal').classList.add('on'); }
+function closeModal(){ $('#modal').classList.remove('on'); }
+async function copy(t, ok){ try{ await navigator.clipboard.writeText(t); toast(ok); }catch(e){ modal(`<b>아래 내용을 길게 눌러 복사하세요</b><pre class="tpl">${esc(t)}</pre><button class="btn" data-act="mclose" style="margin-top:10px">닫기</button>`); } }
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click', e=>{
+  const t = e.target.closest('button,[data-open]'); if(!t) return;
+  if(t.dataset.tab){ st.tab=t.dataset.tab; go(t.dataset.tab); return; }
+  if(t.dataset.open){ st.id=t.dataset.open; go('detail'); return; }
+  if(t.dataset.f){ st.f=t.dataset.f; render(); return; }
+  if(t.dataset.cat){ st.cat=t.dataset.cat; render(); return; }
+  if(t.dataset.plus){ readForm(); st.draft.manual=add(today(),+t.dataset.plus); render(); return; }
+  if(t.dataset.tpl!==undefined){ const x=TPL[+t.dataset.tpl]; modal(`<div class="row"><b>${x[0]}</b><button class="ib" data-act="mclose" aria-label="닫기">✕</button></div><pre class="tpl">${esc(x[2])}</pre><button class="btn" data-act="copytpl" data-i="${t.dataset.tpl}" style="margin-top:10px">복사</button>`); return; }
+  const a = t.dataset.act; const c = cases.find(x=>x.id===st.id);
+  if(a==='new'){ st.draft=newDraft(); go('form'); }
+  else if(a==='cancel'){ go(st.draft&&st.draft.id?'detail':st.tab); }
+  else if(a==='saveform') commit();
+  else if(a==='goback') go(st.tab);
+  else if(a==='edit'&&c){ st.draft={...c, pre:[...(c.pre||[])]}; go('form'); }
+  else if(a==='toggle'&&c){ c.done=!c.done; save(); toast(c.done?'완료로 표시했습니다':'진행 중으로 돌렸습니다'); render(); }
+  else if(a==='del'&&c){ modal(`<b>이 사건을 삭제할까요?</b><p class="small">${esc(c.title)} · 되돌릴 수 없습니다.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="mclose">취소</button><button class="btn" style="background:var(--red)" data-act="delok">삭제</button></div>`); }
+  else if(a==='delok'){ cases=cases.filter(x=>x.id!==st.id); save(); closeModal(); toast('삭제했습니다'); go(st.tab); }
+  else if(a==='ics'&&c){ const ok=download('mymanager-'+due(c)+'.ics', ics(c), 'text/calendar'); if(ok!==null) toast(ok?'일정 파일을 받았습니다. 열어서 캘린더에 추가하세요':'다운로드가 막혀 있습니다'); }
+  else if(a==='copyno'&&c) copy(c.no,'사건번호를 복사했습니다');
+  else if(a==='mclose') closeModal();
+  else if(a==='copytpl'){ copy(TPL[+t.dataset.i][2],'서식을 복사했습니다'); }
+  else if(a==='export'){ const ok=download('mymanager-backup-'+today()+'.json', ls.get(EKEY)?JSON.stringify({app:'mymanager',v:1,enc:JSON.parse(ls.get(EKEY))}):JSON.stringify({app:'mymanager',v:1,cases},null,1),'application/json'); if(ok!==null) toast(ok?'백업 파일을 받았습니다':'다운로드가 막혀 있습니다. 내용 복사를 쓰세요'); }
+  else if(a==='copyjson') copy(ls.get(EKEY)?JSON.stringify({app:'mymanager',v:1,enc:JSON.parse(ls.get(EKEY))}):JSON.stringify({app:'mymanager',v:1,cases}),'백업 내용을 복사했습니다');
+  else if(a==='lockon') modal(`<b>PIN 잠금 켜기</b><p class="small">숫자 4~8자리. 데이터가 이 PIN으로 암호화됩니다. PIN을 잊으면 되살릴 수 없으니 먼저 백업을 받아 두세요.</p><form id="pinf"><input id="pin1" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="새 PIN" aria-label="새 PIN" style="width:100%;min-height:48px;font-size:20px;border:1px solid #C5CBD6;border-radius:10px;text-align:center"><input id="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="한 번 더" aria-label="PIN 확인" style="width:100%;min-height:48px;font-size:20px;border:1px solid #C5CBD6;border-radius:10px;text-align:center;margin-top:8px"><button class="btn" style="margin-top:10px">켜기</button></form><button class="btn ghost" data-act="mclose" style="margin-top:8px">취소</button>`);
+  else if(a==='lockoff') modal(`<b>잠금을 끌까요?</b><p class="small">데이터가 암호화 없이 저장됩니다.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="mclose">취소</button><button class="btn" data-act="lockoffok">끄기</button></div>`);
+  else if(a==='lockoffok'){ disableLock().then(()=>{ closeModal(); toast('잠금을 껐습니다'); render(); }); }
+  else if(a==='locknow') lockNow();
+  else if(a==='wipe') modal(`<b>모든 사건을 지울까요?</b><p class="small">백업이 없으면 되돌릴 수 없습니다.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="mclose">취소</button><button class="btn" style="background:var(--red)" data-act="wipeok">모두 지우기</button></div>`);
+  else if(a==='wipeok'){ cases=[]; ls.del(EKEY); ls.del(KEY); key=null; salt=null; closeModal(); toast('모두 지웠습니다'); render(); }
+  else if(a==='sample'){
+    const t0=today();
+    const mk=(rule,start,o)=>{ const r=R(rule), k=r.n?calc(r,start):null; return {id:uid(),rule,start,manual:'',cat:r.cat,pre:r.must?[14,7,3,1,0]:[3,1,0],done:false,created:t0,rec:k?k.rec:'',exp:k?k.exp:'',court:'',party:'',memo:'',...o}; };
+    cases.push(
+      mk('stmt',add(t0,-3),{title:'채권압류·추심명령 — 고객 계좌 (예시)',no:'2026타채0000',court:'○○지방법원',memo:'잔액 확인 후 진술서 작성'}),
+      mk('po',add(t0,-2),{title:'지급명령 — 수수료 반환 (예시)',no:'2026차0000',court:'○○지방법원'}),
+      mk('lt',t0,{title:'내용증명 — 지급정지 해제 요구 (예시)',manual:add(t0,7),party:'고객 대리인'})
+    ); save(); toast('예시 3건을 넣었습니다'); render();
+  }
+});
+document.addEventListener('change', e=>{
+  const t=e.target;
+  if(t.id==='f-rule'){ readForm(); const r=R(t.value); st.draft.rule=t.value; st.draft.cat=r.cat; if(r.must) st.draft.pre=[...new Set([...st.draft.pre,...MUSTPRE])]; render(); }
+  else if(t.id==='f-start'||t.id==='f-manual'){ readForm(); render(); }
+  else if(t.dataset.pre!==undefined){ const p=+t.dataset.pre; st.draft.pre = t.checked?[...new Set([...st.draft.pre,p])]:st.draft.pre.filter(x=>x!==p); }
+  else if(t.id==='p-cal'){ prefs.calPrivate=t.checked; savePrefs(); }
+  else if(t.id==='p-mask'){ prefs.maskList=t.checked; savePrefs(); }
+  else if(t.id==='lockafter'){ prefs.lockAfter=+t.value; savePrefs(); }
+  else if(t.id==='imp' && t.files[0]){ t.files[0].text().then(async x=>{ try{ const j=JSON.parse(x); if(j.enc){ { modal(`<b>암호화된 백업입니다</b><p class="small">백업할 때의 PIN을 넣어 주세요.</p><form id="impf"><input id="imppin" type="password" inputmode="numeric" autocomplete="off" style="width:100%;min-height:48px;font-size:20px;border:1px solid #C5CBD6;border-radius:10px;text-align:center"><button class="btn" style="margin-top:10px">불러오기</button></form>`); prompt2.box=j.enc; return; } } if(!Array.isArray(j.cases)) throw 0; const ids=new Set(cases.map(c=>c.id)); const add2=j.cases.filter(c=>c&&c.id&&!ids.has(c.id)); cases=cases.concat(add2); save(); toast(add2.length+'건을 불러왔습니다'); render(); }catch(err){ toast('나의매니저 백업 파일이 아닙니다'); } }); }
+});
+document.addEventListener('input', e=>{ if(e.target.id==='q'){ st.q=e.target.value; const pos=e.target.selectionStart; render(); const q=$('#q'); q.focus(); q.setSelectionRange(pos,pos); } });
+const prompt2 = {};
+document.addEventListener('submit', async e=>{
+  e.preventDefault(); const f=e.target;
+  if(f.id==='lockf') unlock($('#pin').value);
+  else if(f.id==='pinf'){ const a=$('#pin1').value, b=$('#pin2').value; if(!/^\d{4,8}$/.test(a)) return toast('숫자 4~8자리로 정해 주세요'); if(a!==b) return toast('두 PIN이 다릅니다'); await enableLock(a); closeModal(); toast('잠금을 켰습니다. 데이터가 암호화됐습니다'); render(); }
+  else if(f.id==='impf'){ try{ const got=await unseal(prompt2.box, await derive($('#imppin').value, ub(prompt2.box.salt))); const ids=new Set(cases.map(c=>c.id)); const n=got.filter(c=>c&&c.id&&!ids.has(c.id)); cases=cases.concat(n); save(); closeModal(); toast(n.length+'건을 불러왔습니다'); render(); }catch(er){ toast('PIN이 맞지 않습니다'); } }
+});
+$('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
+
+if('serviceWorker' in navigator && location.protocol==='https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.includes('claudeusercontent')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+window.__mm = {calc, R, HOL, off, get cases(){return cases;}};
+}
+</script>
+</body>
+</html>
