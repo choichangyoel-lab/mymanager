@@ -65,6 +65,7 @@ main{flex:1;padding:0 0 96px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .modal{position:fixed;inset:0;background:rgba(20,33,61,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
 .modal.on{display:flex}
+.blurcv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #coach{position:fixed;inset:0;z-index:30;display:none}
 #coach.on{display:block}
 #coach .hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(15,25,45,.72);transition:all .25s;pointer-events:none}
@@ -268,16 +269,21 @@ const V = {
       ${A.imgs.length?`<div class="card"><div class="row"><h3 style="margin:0">올린 서류 ${A.imgs.length}쪽</h3><span class="small">순서대로 보냅니다</span></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">${A.imgs.map((o,i)=>`<div style="position:relative"><img src="${o.src}" alt="${i+1}쪽" style="width:84px;height:108px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><span class="pill blu" style="position:absolute;left:4px;bottom:4px">${i+1}쪽</span>${i?`<button class="ib" data-mvimg="${i}" aria-label="${i+1}쪽을 앞으로" style="position:absolute;left:-10px;top:40px;width:28px;height:28px;background:#fff;border:1px solid var(--line);border-radius:50%;font-size:12px">◀</button>`:''}<button class="ib" data-delimg="${i}" aria-label="${i+1}쪽 빼기" style="position:absolute;top:-10px;right:-10px;width:32px;height:32px;background:#fff;border:1px solid var(--line);border-radius:50%">✕</button></div>`).join('')}</div>
         <label class="btn" style="margin-top:12px;cursor:pointer">${ICAM} 다음 쪽 촬영 (${A.imgs.length+1}쪽)<input type="file" accept="image/*" capture="environment" id="an-cam2" style="display:none"></label>
         ${A.imgs.length>20?'<div class="small" style="margin-top:6px;color:var(--amb)">AI 앱은 한 번에 보통 20장 안팎까지 받습니다. 쪽수가 많으면 핵심 쪽만 남기거나 나눠서 분석하세요.</div>':''}</div>`:''}
+      ${(A.pdfs||[]).length?`<div class="card"><h3>올린 PDF</h3>${A.pdfs.map(x=>`<div class="small" style="color:var(--ink)">📄 ${esc(x.name)} · ${x.pages}쪽${x.text?' · 글 꺼냄':' · 원본으로만 보냄'}</div>`).join('')}<div class="small" style="margin-top:6px">[가리지 않고 바로 AI에 보내기]를 누르면 PDF 원본을 그대로 보냅니다(약 100쪽까지).</div></div>`:''}
       ${A.showText||A.text?`<div class="card"><label class="field" style="margin-top:0">서류 글 <span class="small" style="font-weight:400">· 복사해 온 글을 붙여 넣는 칸</span><textarea id="an-text" rows="7" autocomplete="off" placeholder="전자소송·이메일·한글/워드 문서에서 서류 글을 복사(전체 선택→복사)한 뒤 여기에 붙여 넣으세요. PDF 파일은 위의 [사진·PDF]로 올리면 됩니다.">${esc(A.text)}</textarea></label><button class="btn ghost" data-act="clippaste" style="margin-top:8px">복사한 글 바로 붙여넣기</button>${A.pdfText?'<div class="small" style="margin-top:6px">PDF에서 꺼낸 글입니다. 이름·번호 등은 보낼 때 자동으로 가립니다.</div>':''}</div>`:''}
       <div class="card">${hint}</div>
-      <div style="padding:16px 12px 0"><button class="btn" data-act="anblur">다음 · 개인정보 가리기</button></div>`;
+      <div style="padding:16px 12px 0"><button class="btn" data-act="anblur">다음 · 개인정보 가리기</button><button class="btn ghost" data-act="nomask" style="margin-top:8px">가리지 않고 바로 AI에 보내기</button><div class="small" style="margin-top:6px;text-align:center">개인정보가 없는 서류는 가리기 없이 바로 보낼 수 있습니다.</div></div>`;
     if (A.step==='blur') return `<div class="bar"><button class="ib" data-act="anback" aria-label="뒤로">${back}</button><h2>개인정보 가리기</h2></div>
+      <div style="position:sticky;top:56px;z-index:4;background:var(--bg,#F2F4F7);padding:8px 12px"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px">
+        <button class="btn ${A.draw?'ghost':''}" data-act="drawoff" aria-pressed="${!A.draw}" style="min-height:44px;border:0">✋ 화면 넘기기</button>
+        <button class="btn ${A.draw?'':'ghost'}" data-act="drawon" aria-pressed="${!!A.draw}" style="min-height:44px;border:0;${A.draw?'background:#F5A524;color:#14213D':''}">■ 가리기 그리기</button></div>
+        <div class="small" style="margin-top:4px;text-align:center">${A.draw?'사진 위를 손가락으로 대각선으로 끌면 가려집니다. 다 그렸으면 화면 넘기기로 바꾸세요.':'지금은 화면을 위아래로 넘길 수 있습니다. 가리려면 가리기 그리기를 누르세요.'}</div></div>
       ${A.err?`<div class="banner"><b>분석하지 못했습니다</b> · ${esc(A.err)}</div>`:''}
       <div class="card" style="background:#E8F3EE"><b style="color:var(--grn);font-size:13.5px">AI로 보내기 전에 휴대폰 안에서 가립니다</b><div class="small" style="color:#2B4A3F">이름·주민번호·계좌·주소·연락처를 가리세요. 자동 찾기도 이 기기 안에서 글자를 읽습니다. 원본 사진은 밖으로 나가지 않습니다.</div></div>
       ${A.imgs.length>1?`<div style="padding:10px 12px 0"><button class="btn ghost" data-act="autoall">모든 쪽 자동 찾기 (${A.imgs.length}쪽)</button></div>`:''}
       ${A.imgs.map((o,i)=>`<div class="card"><div class="row"><b style="font-size:14px">${i+1}쪽 · 가린 곳 ${o.rects.length}개</b><span style="display:flex;gap:6px"><button class="chip" data-auto="${i}">자동 찾기</button><button class="chip" data-undo="${i}" ${o.rects.length?'':'disabled'}>되돌리기</button></span></div>
-        <canvas data-ci="${i}" style="width:100%;height:auto;margin-top:8px;border-radius:8px;touch-action:none;background:#eee" aria-label="사진 ${i+1}. 손가락으로 끌어서 가릴 곳을 표시"></canvas>
-        <div class="small" style="margin-top:6px">가릴 곳을 손가락으로 대각선으로 끌어 네모를 그리세요.</div></div>`).join('')}
+        <canvas data-ci="${i}" class="blurcv" style="width:100%;height:auto;margin-top:8px;border-radius:8px;touch-action:${A.draw?'none':'pan-y'};background:#eee;${A.draw?'outline:3px solid #F5A524;':''}" aria-label="${i+1}쪽"></canvas>
+        </div>`).join('')}
       ${A.imgs.length?`<div style="padding:10px 12px 0"><button class="btn ghost" data-act="peek">${A.peek?'다시 가리기':'잠깐 원본 보기'}</button></div>`:''}
       ${A.text?`<div class="card"><h3>AI가 받는 글</h3><pre class="tpl">${esc(maskText(A.text))}</pre><div class="small" style="margin-top:6px">이름은 [인물1]처럼 바뀌어 전달됩니다.</div></div>`:''}
       ${A.attachTo?`<div style="padding:16px 12px 0"><button class="btn" data-act="attsave">가린 사진을 사건에 저장</button></div>`:`<div class="card"><h3>어느 AI 앱으로 분석할까요?</h3>${aiPick('main')}<div class="small" style="margin-top:6px">쓰고 계신 구독(또는 무료)으로 분석합니다. API 요금은 없습니다.</div></div>
@@ -306,7 +312,7 @@ const V = {
         ${C.by?`${(C.diffs||[]).map(f=>`<div style="margin-top:8px;font-size:13px"><b>${esc(f.field)}</b> · ${esc(AIS[A.ai||keys.main].n)}: ${esc(f.claude)} / ${esc(AIS[C.by].n)}: ${esc(f.gpt)}<div class="small">${esc(f.comment||'')}</div></div>`).join('')}<div class="small" style="margin-top:6px">${esc(C.note||'')} (검토: ${esc(AIS[C.by].n)})</div>`:
         keys.cross?`<div class="small" style="margin-top:4px">다른 AI에게 같은 자료와 이 결과를 보내 한 번 더 확인합니다.</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px">${AIS_ID.filter(k=>k!==(A.ai||keys.main)).map(k=>`<button class="btn ghost" data-chk="${k}">${AIS[k].n}로 검토</button>`).join('')}</div>
         ${A.chkBy?`<textarea id="an-chkpaste" rows="4" autocomplete="off" style="width:100%;margin-top:8px" placeholder="${AIS[A.chkBy].n}의 답을 붙여 넣으세요"></textarea><button class="btn" data-act="chkpaste" style="margin-top:8px">검토 결과 불러오기</button>`:''}`:'<div class="small">설정에서 교차 검토를 켜면 다른 AI로 한 번 더 확인할 수 있습니다.</div>'}
-        <div class="small" style="margin-top:6px">AI에는 가린 내용만 보냈습니다.</div></div>
+        <div class="small" style="margin-top:6px">${A.noMask?'이번 서류는 가리지 않은 원본으로 보냈습니다.':'AI에는 가린 내용만 보냈습니다.'}</div></div>
       <div class="card" style="border:2px solid var(--navy)"><h3>추천 대응 <span class="small" style="font-weight:400">· 최종 판단은 직접</span></h3><div style="font-size:14px">${esc(x.recommendation||'')}</div>${x.alternative?`<div class="small" style="margin-top:8px"><b>대안</b> ${esc(x.alternative)}</div>`:''}</div>
       <div class="card"><h3>근거</h3>${[r.law,...(x.laws||[])].filter((v,i,a)=>v&&a.indexOf(v)===i).map(l=>`<div class="small" style="padding:3px 0;color:var(--ink)">${esc(l)}</div>`).join('')}
         ${(x.cases||[]).map(c=>{ const no=(String(c).match(/\d{2,4}[가-힣]{1,3}\d+/)||[''])[0]; return `<div class="row" style="padding:6px 0;border-top:1px solid #EEF0F3"><span style="font-size:13px">${esc(c)}</span>${no?`<a class="chip" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--navy)" href="https://law.go.kr/LSW/precInfoP.do?mode=0&evtNo=${encodeURIComponent(no)}" target="_blank" rel="noopener">원문 확인</a>`:''}</div>`; }).join('')}
@@ -501,30 +507,42 @@ function drawImg(cv, o, peek, temp){
 }
 function blurredData(o){ const c=document.createElement('canvas'); drawImg(c,o,false); return c.toDataURL('image/jpeg',0.85); }
 function loadPdfJs(){ return new Promise((res,rej)=>{ if(window.pdfjsLib) return res(); const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'; s.onload=()=>{ window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'; res(); }; s.onerror=rej; document.head.appendChild(s); }); }
-async function pdfToPages(file){
+const PDFOPT = {cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/', cMapPacked:true, standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'};
+async function openPdf(file){
   await loadPdfJs();
-  const pdf = await window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()), cMapUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/', cMapPacked:true, standardFontDataUrl:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/'}).promise;
-  const n = Math.min(pdf.numPages, 40); let text='', imgs=[];
+  const pdf = await window.pdfjsLib.getDocument({data:new Uint8Array(await file.arrayBuffer()), ...PDFOPT}).promise;
+  const n = Math.min(pdf.numPages, 100); let text='';
   for(let i=1;i<=n;i++){ const pg=await pdf.getPage(i); const tc=await pg.getTextContent(); text += tc.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('').trim()+'\n\n'; }
-  const hasText = text.replace(/\s/g,'').length > n*80;
-  if(!hasText){ for(let i=1;i<=n;i++){ const pg=await pdf.getPage(i); const v0=pg.getViewport({scale:1}); const k=Math.min(2.5, 2000/Math.max(v0.width,v0.height)); const v=pg.getViewport({scale:k});
-      const c=document.createElement('canvas'); c.width=Math.round(v.width); c.height=Math.round(v.height); const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
-      await pg.render({canvasContext:ctx, viewport:v}).promise; const d=c.toDataURL('image/jpeg',0.9); imgs.push({id:uid(), src:d, img:await loadImg(d), w:c.width, h:c.height, rects:[]}); } }
-  return {pages:pdf.numPages, used:n, hasText, text:hasText?text.trim():'', imgs};
+  return {pdf, file, pages:pdf.numPages, textPages:n, hasText:text.replace(/\s/g,'').length > Math.min(n,20)*80, text:text.trim()};
 }
+async function renderPages(pdf, list){
+  const out=[];
+  for(const i of list){ const pg=await pdf.getPage(i); const v0=pg.getViewport({scale:1}); const k=Math.min(2.2, 1800/Math.max(v0.width,v0.height)); const v=pg.getViewport({scale:k});
+    const c=document.createElement('canvas'); c.width=Math.round(v.width); c.height=Math.round(v.height); const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height);
+    await pg.render({canvasContext:ctx, viewport:v}).promise; const d=c.toDataURL('image/jpeg',0.85); c.width=c.height=0; out.push({id:uid(), src:d, img:await loadImg(d), w:Math.round(v.width), h:Math.round(v.height), rects:[]}); }
+  return out;
+}
+function parseRange(t, max){ const set=new Set(); String(t||'').split(/[,\s]+/).forEach(x=>{ const m=x.match(/^(\d+)(?:[-~](\d+))?$/); if(!m) return; let a=+m[1], b=m[2]?+m[2]:a; if(a>b)[a,b]=[b,a]; for(let k=Math.max(1,a);k<=Math.min(max,b);k++) set.add(k); }); return [...set].sort((a,b)=>a-b); }
+const MAXIMG = 20;
 async function addFiles(fs){
-  let nImg=0, msgs=[];
+  const A=st.an; A.pdfs=A.pdfs||[]; let nImg=0, msgs=[];
   for(const f of fs){
     if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){
-      toast('PDF를 여는 중입니다'); const r=await pdfToPages(f);
-      if(r.hasText){ st.an.text=(st.an.text?st.an.text+'\n\n':'')+r.text; st.an.showText=true; st.an.pdfText=true; msgs.push(`PDF ${r.used}쪽의 글을 꺼냈습니다`); }
-      else { st.an.imgs.push(...r.imgs); msgs.push(`스캔 PDF ${r.used}쪽을 사진으로 올렸습니다`); }
-      if(r.pages>r.used) msgs.push(`앞 ${r.used}쪽까지만 올렸습니다`);
-    } else { st.an.imgs.push(await fileToImg(f)); nImg++; }
+      toast('PDF를 여는 중입니다'); const r=await openPdf(f);
+      if(r.hasText){ const t=r.text; A.text=(A.text?A.text+'\n\n':'')+t; A.showText=true; A.pdfText=true; A.pdfs.push({file:f, name:f.name, pages:r.pages, text:t});
+        msgs.push(`PDF ${r.textPages}쪽의 글을 꺼냈습니다`+(r.pages>r.textPages?` (앞 ${r.textPages}쪽)`:'')); }
+      else if(r.pages<=MAXIMG){ A.imgs.push(...await renderPages(r.pdf, Array.from({length:r.pages},(_,k)=>k+1))); msgs.push(`스캔 PDF ${r.pages}쪽을 사진으로 올렸습니다`); }
+      else { A.pend=r; pdfAsk(); if(msgs.length) toast(msgs.join(' · ')); render(); return; }
+    } else { A.imgs.push(await fileToImg(f)); nImg++; }
   }
   if(nImg) msgs.unshift(nImg+'쪽을 올렸습니다');
   toast(msgs.join(' · ')); render();
 }
+function pdfAsk(){ const r=st.an.pend; modal(`<b>스캔 PDF ${r.pages}쪽 · 어떻게 보낼까요?</b><p class="small" style="line-height:1.6">AI 앱은 사진을 한 번에 ${MAXIMG}장 안팎까지 받습니다. 소장이면 앞쪽(당사자·청구취지·청구원인)과 결론 쪽이 핵심입니다.</p>
+  <label class="field">보낼 쪽 고르기 (최대 ${MAXIMG}쪽)<input id="pdf-range" inputmode="text" autocomplete="off" value="1-${MAXIMG}" placeholder="예: 1-5, 12, 30-32"></label>
+  <button class="btn" data-act="pdfpick" style="margin-top:8px">고른 쪽만 사진으로 올리기 (가리기 가능)</button>
+  <button class="btn ghost" data-act="pdfraw" style="margin-top:8px">PDF 원본 그대로 보내기 · 가리기 없음</button>
+  <button class="btn ghost" data-act="pdfcancel" style="margin-top:8px">취소</button>`); }
 function loadTess(){ return new Promise((res,rej)=>{ if(window.Tesseract) return res(); const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; s.onload=()=>res(); s.onerror=rej; document.head.appendChild(s); }); }
 async function autoFind(o){
   await loadTess();
@@ -556,10 +574,10 @@ const AIS = {
   gemini:{n:'Gemini', url:'https://gemini.google.com/app', tip:'기록을 남기지 않으려면 Gemini의 <b>임시 채팅</b>을 쓰거나 활동 기록을 꺼 두세요.'}};
 const AIS_ID = Object.keys(AIS);
 function aiPick(field){ return `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${AIS_ID.map(k=>`<button class="btn ${keys[field]===k?'':'ghost'}" data-pick="${k}" aria-pressed="${keys[field]===k}">${AIS[k].n}</button>`).join('')}</div>`; }
-function dataToFile(d,i){ const b=atob(d.split(',')[1]), u=new Uint8Array(b.length); for(let k=0;k<b.length;k++) u[k]=b.charCodeAt(k); return new File([u],'서류'+(i+1)+'_가림.jpg',{type:'image/jpeg'}); }
+function dataToFile(d,i){ const b=atob(d.split(',')[1]), u=new Uint8Array(b.length); for(let k=0;k<b.length;k++) u[k]=b.charCodeAt(k); return new File([u],'서류'+(i+1)+'.jpg',{type:'image/jpeg'}); }
 async function shareTo(ai, text, imgs){
   try{ await navigator.clipboard.writeText(text); }catch(e){}
-  const files=(imgs||[]).map(dataToFile), data={text};
+  const files=(imgs||[]).map((x,i)=>x instanceof File?x:dataToFile(x,i)), data={text};
   if(files.length) data.files=files;
   if(navigator.share && (!files.length || (navigator.canShare && navigator.canShare({files})))){
     try{ await navigator.share(data); return true; }catch(e){ if(e.name==='AbortError') return false; }
@@ -568,17 +586,19 @@ async function shareTo(ai, text, imgs){
   toast(files.length?'공유가 안 되는 기기입니다 · 요청문을 복사했고 '+AIS[ai].n+'를 엽니다':'요청문을 복사했습니다 · '+AIS[ai].n+'에 붙여 넣으세요');
   return true;
 }
-function mainPrompt(text, hint, n){
-  return '[나의매니저 분석 요청]\n'+AI_SYS+'\n\n'+(hint&&hint!=='auto'?'사용자가 고른 서류 종류: '+R(hint).name+'\n':'')+(n?'첨부한 서류 사진 '+n+'장(개인정보 가림)을 보세요.\n':'')+(text?'붙여 넣은 서류 내용:\n'+text+'\n':'')+'오늘 날짜: '+today()+'\n위 서류를 분석해, 짧은 요약 → ===나의매니저=== → JSON 순서로 답하세요.';
+function mainPrompt(text, hint, n, raw, np){
+  return '[나의매니저 분석 요청]\n'+(raw?AI_SYS.replace('입력 서류의 개인정보는 가려져 있습니다([인물1], [계좌] 같은 표시나 흐리게 처리된 부분). 가려진 내용을 추측하지 마세요.','이번 서류는 가리지 않은 원본입니다. 개인정보는 답에 필요한 만큼만 쓰세요.'):AI_SYS)+'\n\n'+(hint&&hint!=='auto'?'사용자가 고른 서류 종류: '+R(hint).name+'\n':'')+(np?'첨부한 PDF 파일 '+np+'개를 처음부터 끝까지 보세요.\n':'')+(n?'첨부한 서류 사진 '+n+'장'+(raw?'':'(개인정보 가림)')+'을 보세요.\n':'')+(text?'붙여 넣은 서류 내용:\n'+text+'\n':'')+'오늘 날짜: '+today()+'\n위 서류를 분석해, 짧은 요약 → ===나의매니저=== → JSON 순서로 답하세요.';
 }
 function chkPrompt(text, res, n){ return '[나의매니저 교차 검토 요청]\n'+CHK_SYS+'\n\n'+(n?'첨부한 서류 사진 '+n+'장(개인정보 가림)을 보세요.\n':'')+(text?'서류 내용:\n'+text+'\n\n':'')+'검증할 분석 결과:\n'+JSON.stringify(res); }
 const AN0 = () => ({imgs:[], text:'', hint:'auto', step:'cap', res:null, chk:null, err:null, peek:false, prog:0, dl:'', draft:''});
 st.an = AN0();
 async function sendMain(){
   const A=st.an; A.ai=keys.main; A.err=null; A.chk=null; A.chkBy=null;
-  A.blurred = A.imgs.map(blurredData); A.masked = A.text?maskText(A.text):'';
+  A.blurred = A.imgs.map(o=>A.noMask?o.src:blurredData(o)); A.masked = A.text?(A.noMask?A.text:maskText(A.text)):'';
+  A.rawPdfs = A.noMask ? (A.pdfs||[]).map(x=>x.file) : [];
+  if(A.noMask) (A.pdfs||[]).forEach(x=>{ if(x.text) A.masked=A.masked.replace(x.text,'').trim(); });
   A.step='send'; render(); window.scrollTo(0,0);
-  await shareTo(A.ai, mainPrompt(A.masked, A.hint, A.blurred.length), A.blurred);
+  await shareTo(A.ai, mainPrompt(A.masked, A.hint, A.blurred.length, A.noMask, A.rawPdfs.length), [...A.rawPdfs, ...A.blurred]);
 }
 function loadPaste(){
   const A=st.an; A.paste=($('#an-paste')||{}).value||'';
@@ -597,7 +617,7 @@ async function saveAnalysis(){
     draft:A.draft, draftTitle:x.draftTitle||'초안', ai:{todo:x.todo||[], laws:x.laws||[], cases:x.cases||[], chk:A.chk&&!A.chk.skipped&&!A.chk.error?A.chk:null}};
   if(r.n){ const k=calc(r,start); c.rec=k.rec; c.exp=k.exp; } else { c.rec=''; c.exp=''; c.manual=A.dl||''; }
   cases.push(c); save();
-  for(let i=0;i<(A.blurred||[]).length;i++) await saveAttach(c.id, A.blurred[i], '서류 '+(i+1)+' (가림 처리)');
+  for(let i=0;i<(A.blurred||[]).length;i++) await saveAttach(c.id, A.blurred[i], '서류 '+(i+1)+(A.noMask?' (원본)':' (가림 처리)'));
   st.an = AN0(); st.id=c.id; st.tab='list'; toast(due(c)?'사건으로 저장했습니다 · '+dlabel(diff(due(c))):'저장했습니다 · 기한을 꼭 넣어 주세요'); go('detail');
 }
 
@@ -751,7 +771,8 @@ function after(){
     const o=st.an.imgs[+cv.dataset.ci]; if(!o) return; drawImg(cv,o,st.an.peek); let s0=null;
     const pt=e=>{ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)*o.w/r.width, y:(e.clientY-r.top)*o.h/r.height}; };
     const box=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(b.x-a.x),h:Math.abs(b.y-a.y)});
-    cv.onpointerdown=e=>{ s0=pt(e); try{ cv.setPointerCapture(e.pointerId); }catch(x){} e.preventDefault(); };
+    cv.onpointercancel=()=>{ s0=null; drawImg(cv,o,st.an.peek); };
+    cv.onpointerdown=e=>{ if(!st.an.draw) return; s0=pt(e); try{ cv.setPointerCapture(e.pointerId); }catch(x){} e.preventDefault(); };
     cv.onpointermove=e=>{ if(s0) drawImg(cv,o,st.an.peek,box(s0,pt(e))); };
     cv.onpointerup=e=>{ if(!s0) return; const r=box(s0,pt(e)); s0=null; if(r.w>o.w/60 && r.h>o.h/120){ o.rects.push(r); render(); } else drawImg(cv,o,st.an.peek); };
   });
@@ -806,6 +827,7 @@ document.addEventListener('click', e=>{
   if(t.dataset.tree){ st.tr={id:t.dataset.tree, path:[], cur:'q1'}; go('tree'); return; }
   if(t.dataset.ans!==undefined){ const N=TREES[st.tr.id].nodes[st.tr.cur]; const y=t.dataset.ans==='1'; st.tr.path.push({n:st.tr.cur,a:y}); st.tr.cur=y?N.y:N.n; render(); window.scrollTo(0,0); return; }
   if(t.dataset.att!==undefined){ modal(`<img src="${st.attUrls[+t.dataset.att]}" alt="첨부 사진" style="width:100%;border-radius:8px"><button class="btn" data-act="mclose" style="margin-top:10px">닫기</button>`); return; }
+  if(t.dataset.nomaskto){ closeModal(); keys.main=t.dataset.nomaskto; save(); st.an.noMask=true; sendMain(); return; }
   if(t.dataset.pick){ keys.main=t.dataset.pick; save(); render(); return; }
   if(t.dataset.chk){ const A=st.an; A.chkBy=t.dataset.chk; render(); shareTo(A.chkBy, chkPrompt(A.masked, A.res, (A.blurred||[]).length), A.blurred||[]); return; }
   if(t.dataset.open){ st.id=t.dataset.open; go('detail'); return; }
@@ -819,13 +841,19 @@ document.addEventListener('click', e=>{
   else if(a==='toan'){ st.tab='ai'; go('an'); }
   else if(a==='anreset'){ st.an=AN0(); render(); }
   else if(a==='antext'){ readAn(); st.an.showText=true; render(); setTimeout(()=>{ const x=$('#an-text'); x&&x.focus(); },50); }
-  else if(a==='anblur'){ readAn(); if(!st.an.imgs.length && !st.an.text) return toast('사진이나 글을 먼저 올려 주세요'); st.an.step='blur'; st.an.err=null; render(); window.scrollTo(0,0); }
-  else if(a==='anback'){ readAn(); st.an.step = {res:'send', send:'blur'}[st.an.step]||'cap'; render(); }
+  else if(a==='anblur'){ readAn(); if((st.an.pdfs||[]).some(x=>!x.text) && !st.an.imgs.length && !st.an.text) return toast('원본 PDF는 가리지 않고 보내야 합니다 · [가리지 않고 바로 AI에 보내기]를 누르세요'); if(!st.an.imgs.length && !st.an.text) return toast('사진이나 글을 먼저 올려 주세요'); st.an.step='blur'; st.an.err=null; render(); window.scrollTo(0,0); }
+  else if(a==='anback'){ readAn(); st.an.step = {res:'send', send:st.an.noMask?'cap':'blur'}[st.an.step]||'cap'; render(); }
   else if(a==='peek'){ st.an.peek=!st.an.peek; render(); }
   else if(a==='clippaste'){ (navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(v=>{ if(!v) return toast('복사한 글이 없습니다'); readAn(); st.an.text=(st.an.text?st.an.text+'\n':'')+v; render(); toast('붙여 넣었습니다'); }).catch(()=>toast('입력칸을 길게 눌러 붙여넣기를 눌러 주세요')); }
   else if(a==='autoall'){ const xs=st.an.imgs; toast('모든 쪽의 글자를 이 기기에서 읽는 중입니다 · 쪽수에 따라 1~2분'); (async()=>{ let n=0; for(const o of xs){ try{ n+=await autoFind(o); }catch(e){} } toast(n?xs.length+'쪽에서 '+n+'군데를 가렸습니다. 빠진 곳이 없는지 확인하세요':'자동으로 찾지 못했습니다. 직접 가려 주세요'); render(); })(); }
-  else if(a==='ansend'){ sendMain(); }
-  else if(a==='reshare'){ const A=st.an; shareTo(A.ai||keys.main, mainPrompt(A.masked, A.hint, (A.blurred||[]).length), A.blurred||[]); }
+  else if(a==='drawon'){ st.an.draw=true; render(); }
+  else if(a==='drawoff'){ st.an.draw=false; render(); }
+  else if(a==='pdfpick'){ const r=st.an.pend; const list=parseRange(($('#pdf-range')||{}).value, r.pages); if(!list.length) return toast('쪽 번호를 확인해 주세요'); if(list.length>MAXIMG) return toast(`${MAXIMG}쪽 이하로 골라 주세요 (지금 ${list.length}쪽)`); closeModal(); toast(list.length+'쪽을 사진으로 바꾸는 중입니다'); renderPages(r.pdf, list).then(xs=>{ st.an.imgs.push(...xs); st.an.pend=null; toast(`${r.pages}쪽 중 ${list.length}쪽을 올렸습니다`); render(); }).catch(()=>toast('PDF를 읽지 못했습니다')); }
+  else if(a==='pdfraw'){ const r=st.an.pend; st.an.pdfs=st.an.pdfs||[]; st.an.pdfs.push({file:r.file, name:r.file.name, pages:r.pages}); st.an.pend=null; closeModal(); toast('PDF 원본을 올렸습니다 · [가리지 않고 바로 AI에 보내기]를 누르세요'); render(); }
+  else if(a==='pdfcancel'){ st.an.pend=null; closeModal(); }
+  else if(a==='ansend'){ st.an.noMask=false; if((st.an.pdfs||[]).some(x=>!x.text)) toast('원본으로 올린 PDF는 가린 전송에서 빠집니다'); sendMain(); }
+  else if(a==='nomask'){ readAn(); if(!st.an.imgs.length && !st.an.text && !(st.an.pdfs||[]).length) return toast('사진이나 글을 먼저 올려 주세요'); modal(`<b>가리지 않고 보낼까요?</b><p class="small" style="line-height:1.6">사진과 글이 <b>원본 그대로</b> AI 앱으로 갑니다. 이름·주민번호·계좌·주소가 있으면 AI 앱의 대화 기록에 남을 수 있습니다. 개인정보가 없는 서류에만 쓰세요.</p><div class="small" style="margin:4px 0 6px">보낼 AI 앱</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${AIS_ID.map(k=>`<button class="btn ${keys.main===k?'':'ghost'}" data-nomaskto="${k}">${AIS[k].n}</button>`).join('')}</div><button class="btn ghost" data-act="mclose" style="margin-top:8px">취소 · 가리고 보내기</button>`); }
+  else if(a==='reshare'){ const A=st.an; shareTo(A.ai||keys.main, mainPrompt(A.masked, A.hint, (A.blurred||[]).length, A.noMask, (A.rawPdfs||[]).length), [...(A.rawPdfs||[]), ...(A.blurred||[])]); }
   else if(a==='anpaste'){ loadPaste(); }
   else if(a==='savemasked'){ modal(`<div class="row"><b>가린 사진</b><button class="ib" data-act="mclose" aria-label="닫기">✕</button></div><p class="small">사진을 길게 눌러 복사하거나 저장한 뒤 AI 앱에 첨부하세요. 저장하면 갤러리에 남으니 분석 뒤 지워 주세요.</p>${(st.an.blurred||[]).map((d,i)=>`<img src="${d}" alt="가린 사진 ${i+1}" style="width:100%;border-radius:8px;margin-top:8px">`).join('')}`); }
   else if(a==='chkpaste'){ const A=st.an; try{ const x=parseJSON(($('#an-chkpaste')||{}).value||''); if(typeof x.agree!=='boolean') throw new Error('검토 결과 형식이 아닙니다'); A.chk={...x, by:A.chkBy}; A.chkBy=null; toast('교차 검토를 반영했습니다'); render(); }catch(e){ toast(e.message+' · 답 전체를 붙여 넣으세요'); } }
