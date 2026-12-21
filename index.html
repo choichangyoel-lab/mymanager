@@ -45,7 +45,15 @@ main{flex:1;padding:0 0 96px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:12px 12px 0;scrollbar-width:none}
 .chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid #C5CBD6;background:#fff;font-size:13px}
 .chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:4}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:4}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.chead{font-size:12px;text-align:center;color:var(--mute);padding:2px 0 4px}
+.cday{border:1px solid transparent;background:none;border-radius:9px;min-height:66px;padding:3px 1px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px}
+.cday[aria-pressed=true]{background:#EEF2F8;border-color:var(--navy)}
+.cday i{font-style:normal;font-size:13px;line-height:21px;width:21px;height:21px;margin:0 auto;text-align:center;border-radius:11px}
+.cday i.now{background:var(--navy);color:#fff;font-weight:700}
+.cday em{font-style:normal;font-size:10.5px;line-height:15px;color:#fff;border-radius:4px;padding:0 2px;overflow:hidden;white-space:nowrap;text-align:center}
+.cday small{font-size:10.5px;line-height:12px;color:var(--mute);text-align:center}
 .tabs button{border:0;background:none;min-height:60px;font-size:11.5px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .tabs button[aria-current=page]{color:var(--navy);font-weight:700}
 .fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(76px + env(safe-area-inset-bottom));z-index:4;height:54px;padding:0 20px;border-radius:27px;border:0;background:var(--navy);color:#fff;font-weight:700;box-shadow:0 8px 20px rgba(20,33,61,.3);display:flex;align-items:center;gap:6px}
@@ -102,6 +110,7 @@ pre.tpl{white-space:pre-wrap;font:13px/1.7 inherit;background:#F4F5F7;border-rad
   <nav class="tabs" aria-label="메뉴">
     <button data-tab="home"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg>홈</button>
     <button data-tab="list"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>사건대장</button>
+    <button data-tab="cal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>캘린더</button>
     <button data-tab="ai" class="mid"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>분석</button>
     <button data-tab="tpl"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 13l2 2 4-4"/></svg>판단·서식</button>
     <button data-tab="set"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>설정</button>
@@ -127,7 +136,7 @@ const HOL = {
 const HOL_END = '2027-12-31';
 
 /* ---------- 기한 규칙 ---------- */
-const CAT = {exec:['압류·집행 서류','#6B4FA0'],civil:['고객 민원 대응','#2F7D63'],suit:['계약·자문·소송','#B45309'],debt:['미수채권 회수','#1F3A68'],etc:['기타','#5B6475']};
+const CAT = {exec:['압류·집행 서류','#6B4FA0'],civil:['고객 민원 대응','#2F7D63'],suit:['계약·자문·소송','#B45309'],debt:['미수채권 회수','#1F3A68'],recourse:['직원 구상금 관리','#9D2F5B'],advance:['사고 대지급금 관리','#0F6B7A'],voc:['고객의 소리','#4D7C0F'],know:['지식관리자 업무','#4F46A5'],etc:['기타','#5B6475']};
 const RULES = [
   {id:'stmt',name:'진술최고 회신 (압류·추심명령)',n:7,cat:'exec',base:'압류명령 송달일',law:'민사집행법 제237조',must:1},
   {id:'xq',name:'집행절차 즉시항고',n:7,cat:'exec',base:'재판 고지일',law:'민사집행법 제15조',must:1},
@@ -144,6 +153,10 @@ const RULES = [
   {id:'tx',name:'체납압류 통지 (세무서·지자체)',n:0,cat:'exec',base:'통지서에 적힌 날',law:'통지서 기재 기한'},
   {id:'lt',name:'내용증명 회신',n:0,cat:'civil',base:'직접 정함',law:'법정 기한 없음'},
   {id:'dc',name:'미수채권 단계 (독촉·지급명령 신청 등)',n:0,cat:'debt',base:'직접 정함',law:'내부 기한'},
+  {id:'rb',name:'직원 구상금 (청구·분할납부·회수)',n:0,cat:'recourse',base:'청구일·납부 예정일',law:'내부 기한'},
+  {id:'pa',name:'사고 대지급금 (지급·구상·정산)',n:0,cat:'advance',base:'지급·회수 예정일',law:'내부 기한'},
+  {id:'vc',name:'고객의 소리 답변',n:0,cat:'voc',base:'답변 예정일',law:'내부 기한'},
+  {id:'km',name:'지식관리 (자료 등록·갱신)',n:0,cat:'know',base:'등록·갱신 예정일',law:'내부 기한'},
   {id:'ot',name:'기타',n:0,cat:'etc',base:'직접 정함',law:'직접 입력'}
 ];
 const R = id => RULES.find(r=>r.id===id) || RULES[RULES.length-1];
@@ -180,9 +193,9 @@ let prefs = {calPrivate:true, maskList:true, lockAfter:60};
 try { Object.assign(prefs, JSON.parse(ls.get(PKEY)||'{}')); } catch(e){}
 const savePrefs = () => ls.set(PKEY, JSON.stringify(prefs));
 let keys = {main:'claude', cross:true, usePast:true, maskWords:''};
-const pack = () => ({v:2, cases, keys});
-const unpack = o => { if(Array.isArray(o)) cases=o; else { cases=(o&&o.cases)||[]; Object.assign(keys,(o&&o.keys)||{}); } ['claude','openai','cm','om'].forEach(k=>delete keys[k]); if(!['claude','gpt','gemini'].includes(keys.main)) keys.main='claude'; };
-let cases = [], key = null, locked = false, fails = 0, waitUntil = 0;
+const pack = () => ({v:2, cases, events, keys});
+const unpack = o => { events=(o&&Array.isArray(o.events))?o.events:[]; if(Array.isArray(o)) cases=o; else { cases=(o&&o.cases)||[]; Object.assign(keys,(o&&o.keys)||{}); } ['claude','openai','cm','om'].forEach(k=>delete keys[k]); if(!['claude','gpt','gemini'].includes(keys.main)) keys.main='claude'; };
+let cases = [], events = [], key = null, locked = false, fails = 0, waitUntil = 0;
 const te = new TextEncoder(), td = new TextDecoder();
 const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
 const ub = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
@@ -214,7 +227,7 @@ async function unlock(pin){
   try { const box = JSON.parse(ls.get(EKEY)); const k = await derive(pin, ub(box.salt)); unpack(await unseal(box, k)); key = k; salt = ub(box.salt); locked = false; fails = 0; render(); maybeTour(); }
   catch(e){ fails++; if (fails >= 5) { waitUntil = Date.now()+30000; fails = 0; toast('5번 틀렸습니다. 30초 뒤에 다시 시도하세요'); } else toast('PIN이 맞지 않습니다'); const i=document.getElementById('pin'); if(i){ i.value=''; i.focus(); } }
 }
-function lockNow(){ if (!ls.get(EKEY)) return; cases = []; key = null; locked = true; closeModal(); render(); }
+function lockNow(){ if (!ls.get(EKEY)) return; cases = []; events = []; st.xl = null; st.ed = null; key = null; locked = true; closeModal(); render(); }
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = Date.now(); if (ls.get(EKEY)) document.body.classList.add('hid'); }
@@ -248,19 +261,20 @@ const V = {
     const open = cases.filter(c=>!c.done && due(c)).sort((a,b)=>due(a)<due(b)?-1:1);
     const nodue = cases.filter(c=>!c.done && !due(c));
     const urgent = open.filter(c=>diff(due(c))<=3);
-    const STG = {debt:['독촉','지급명령·소송','집행','상각'], civil:['접수·사실확인','책임 판단','회신·조정'], exec:['결정문 분석','진술최고','지급·공탁','종료·해제'], suit:['소장·결정 분석','답변·이의','기일','종결']};
+    const STG = {debt:['독촉','지급명령·소송','집행','상각'], civil:['접수·사실확인','책임 판단','회신·조정'], exec:['결정문 분석','진술최고','지급·공탁','종료·해제'], suit:['소장·결정 분석','답변·이의','기일','종결'], recourse:['책임 확정','청구','분할 납부','회수 완료'], advance:['사고 접수','대지급','구상 청구','정산'], voc:['접수','부서 확인','답변','개선 반영'], know:['자료 수집','등록','갱신','공유']};
     const card = k => { const xs=open.filter(c=>c.cat===k).concat(nodue.filter(c=>c.cat===k)); const first=xs.find(c=>due(c)); const n=first?diff(due(first)):null;
-      return `<button class="case" data-gocat="${k}" style="--c:${CAT[k][1]};border-left:0;border-top:4px solid ${CAT[k][1]}">
-        <div class="row"><b style="font-size:16px;margin:0">${CAT[k][0]}</b>${first?`<span class="pill ${tone(n)}">${dlabel(n)}</span>`:`<span class="pill gry">${xs.length}건</span>`}</div>
-        <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:8px">${STG[k].map(s=>`<span class="pill gry" style="font-weight:500">${s}</span>`).join('')}</div>
-        <div class="small" style="margin-top:6px">진행 ${xs.length}건${first?' · 가장 급한 건 '+esc(first.title):''}</div></button>`; };
+      return `<button class="case" data-gocat="${k}" style="width:auto;margin:0;padding:12px;border-left:0;border-top:4px solid ${CAT[k][1]}">
+        <b style="font-size:15px;margin:0">${CAT[k][0]}</b>
+        <div class="row" style="margin-top:6px"><span class="small">진행 ${xs.length}건</span>${first?`<span class="pill ${tone(n)}">${dlabel(n)}</span>`:''}</div>
+        <div class="small" style="margin-top:6px;font-size:12px;line-height:1.45">${STG[k].join(' → ')}</div></button>`; };
     return `<header class="top"><small>나의매니저 · 내 법무 업무</small><h1>${kd(today())}</h1>
       <button class="btn" data-act="toan" style="margin-top:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4)">${ICAM} 서류 촬영·파일 올려서 분석</button></header>
     ${installCard()}
     ${urgent.length?`<div class="banner"><b>급한 기한 ${urgent.length}건</b> · ${urgent.slice(0,3).map(c=>esc(c.title)+' '+dlabel(diff(due(c)))).join(', ')}</div>`:''}
     ${nodue.length?`<div class="banner" style="background:#FFF4E5;border-color:#F2C98A;color:#6B4A1E"><b>기한을 정하지 않은 사건 ${nodue.length}건</b> · 눌러서 날짜를 넣어 주세요</div>`:''}
-    <div style="padding:16px 16px 0" class="row"><b style="font-size:15px">4대 업무</b></div>
-    ${['debt','civil','exec','suit'].map(card).join('')}
+    ${(()=>{ const w=calItems().filter(x=>x.ev&&diff(x.date)>=0&&diff(x.date)<=7); return w.length?`<div style="padding:16px 16px 0" class="row"><b style="font-size:15px">7일 안 소송 일정 ${w.length}건</b><button class="chip" data-tab="cal">캘린더</button></div>${w.slice(0,5).map(x=>calRow(x,true)).join('')}`:''; })()}
+    <div style="padding:16px 16px 0" class="row"><b style="font-size:15px">업무별</b></div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 12px 0">${['debt','recourse','advance','civil','voc','exec','suit','know'].map(card).join('')}</div>
     <div style="padding:16px 16px 0" class="row"><b style="font-size:15px">다가오는 기한</b>${open.length>5?'<button class="chip" data-tab="list">전체 보기</button>':''}</div>
     ${open.length||nodue.length ? [...open.slice(0,5),...nodue].map(caseCard).join('') :
       `<div class="empty"><p style="margin:0 0 14px">등록된 기한이 없습니다. 서류를 올리거나 직접 등록하세요.</p><button class="btn ghost" data-act="sample" style="max-width:240px;margin:0 auto">예시 사건 3건 넣어 보기</button></div>`}`;
@@ -400,6 +414,7 @@ const V = {
     </div>
     <div class="card"><dl class="kv">${[['사건번호',c.no],['법원·기관',c.court],['상대방',c.party]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd style="font-weight:500">${esc(x[1])}</dd>`).join('')||'<dt>정보</dt><dd style="font-weight:400" class="small">입력한 정보 없음</dd>'}</dl>
       ${c.memo?`<p style="margin:10px 0 0;white-space:pre-wrap;font-size:14px">${esc(c.memo)}</p>`:''}</div>
+    ${(()=>{ const n=normNo(c.no), w=n?events.filter(e=>normNo(e.no)===n).sort(evSort):[]; return w.length?`<div class="card"><h3>소송 일정 ${w.length}건</h3>${w.map(e=>`<button class="row" data-ev="${e.id}" style="width:100%;border:0;border-top:1px solid #EEF0F3;background:none;min-height:44px;text-align:left;font-size:14px"><span>${esc(e.kind)}</span><span class="small">${kd(e.date)} ${e.time||''}</span></button>`).join('')}</div>`:''; })()}
     <div class="card"><h3>처리 결과·답변 기록 <span class="small" style="font-weight:400">· 다음 비슷한 사건 때 함께 보여 드립니다</span></h3><textarea id="c-outcome" rows="4" autocomplete="off" placeholder="예: 추심신고 확인 후 사전통지 발송, 12. 28. 해제 처리 · 채권자 이의 없음" style="width:100%;border:1px solid #C5CBD6;border-radius:10px;padding:10px;font-size:15px;line-height:1.6">${esc(c.outcome||'')}</textarea><button class="btn ghost" data-act="saveoutcome" style="margin-top:8px">기록 저장</button></div>
     ${keys.usePast?simCard(similar({text:caseText(c), rule:c.rule, cat:c.cat}, c.id)):''}
     ${c.ai?`<div class="card"><h3>AI 분석 메모</h3>${(c.ai.todo||[]).map(t=>`<label class="chk"><input type="checkbox">${esc(t)}</label>`).join('')}${(c.ai.laws||[]).length?`<div class="small" style="margin-top:6px">근거: ${c.ai.laws.map(esc).join(' · ')}</div>`:''}${c.ai.chk?`<div class="small" style="margin-top:6px">교차 검토: ${c.ai.chk.agree?'결론 일치':'차이 있음'} · ${esc(c.ai.chk.note||'')}</div>`:''}</div>`:''}
@@ -446,7 +461,7 @@ const V = {
       <label class="btn ghost" style="cursor:pointer">백업 파일 불러오기<input type="file" id="imp" accept="application/json,.json" style="display:none"></label></div>
       <div class="small" style="margin-top:6px">휴대폰을 바꾸거나 브라우저 기록을 지우면 사라질 수 있으니 가끔 백업 파일을 받아 두세요.</div></div>
     <div class="card"><h3>공휴일 정보</h3><div class="small">2026년·2027년 공휴일과 대체공휴일, 올해부터 공휴일이 된 노동절(5. 1.)·제헌절(7. 17.)이 반영돼 있습니다. 임시공휴일이 새로 생기면 앱을 갱신해야 합니다.</div></div>
-    <div class="card"><h3>이 앱에 대해 <span class="pill blu">${APP_VER}번째 업데이트</span></h3><button class="btn ghost" data-act="hardreload" style="margin:6px 0 10px">최신 버전으로 새로고침</button><div class="small">나의매니저 · 기한 계산·알림, 사건대장, 서류 사진 분석(Claude·ChatGPT·Gemini 앱으로 보내기), 교차 검토, 과거 사례, 판단 트리·서식. 계산된 기한은 참고용이니 중요한 기한은 서류 원문으로 한 번 더 확인하세요.</div></div>
+    <div class="card"><h3>이 앱에 대해 <span class="pill blu">${APP_VER}번째 업데이트</span></h3><button class="btn ghost" data-act="hardreload" style="margin:6px 0 10px">최신 버전으로 새로고침</button><div class="small">나의매니저 · 기한 계산·알림, 사건대장, 엑셀 소송일정 캘린더, 서류 사진 분석(Claude·ChatGPT·Gemini 앱으로 보내기), 교차 검토, 과거 사례, 판단 트리·서식. 계산된 기한은 참고용이니 중요한 기한은 서류 원문으로 한 번 더 확인하세요.</div></div>
     <div style="padding:16px 12px 0"><button class="btn warn" data-act="wipe">모든 데이터 지우기</button></div>`;
   }
 };
@@ -607,8 +622,8 @@ const AI_SYS = `이 서류의 내용을 요약·분석하고, 회사가 어떻�
 답은 두 부분으로 씁니다.
 ① 먼저 사람이 바로 읽을 수 있게 짧게 씁니다: '■ 무슨 서류' 1줄, '■ 핵심' 2~3줄, '■ 지금 할 일' 3개 이내, '■ 추천 대응' 2줄, '■ 기한' 1줄. 표·긴 설명은 쓰지 않습니다.
 ② 그다음 줄에 ===나의매니저=== 를 쓰고, 그 아래에 앱이 읽을 아래 JSON 하나를 씁니다(코드블록 표시 없이).
-{"docType":"stmt|xq|iq|po|rc|sr|md|ap|sp|an|co|cv|tx|lt|dc|ot 중 하나","docName":"서류 이름","category":"exec|civil|suit|debt|etc","title":"사건대장 제목 (30자 안)","caseNo":"사건번호 또는 문서번호, 없으면 빈 문자열","court":"법원·기관","party":"상대방 (가려진 표시 그대로)","servedDate":"송달일 또는 받은 날 YYYY-MM-DD, 모르면 null","statedDeadline":"서류에 적힌 기한 YYYY-MM-DD, 없으면 null","amount":"청구금액 등, 없으면 빈 문자열","summary":"두 문장 요약","facts":[{"label":"항목","value":"값"}],"claims":[{"claim":"상대방 주장","evidence":"서류에서 확인되는 것 또는 '확인 필요'"}],"todo":["회사가 지금 할 일"],"recommendation":"추천 대응","alternative":"대안","laws":["관련 법령 조문"],"cases":["판례 사건번호 — 확실히 아는 것만"],"draftTitle":"초안 제목","draft":"초안 본문, 모르는 값은 ○○","unclear":["읽기 어렵거나 확인이 필요한 부분"],"confidence":"high|medium|low"}
-규칙: 기한 날짜를 직접 계산하지 말고 송달일과 서류에 적힌 기한만 뽑습니다. 판례 번호는 지어내지 말고, 확실하지 않으면 cases를 빈 배열로 둡니다. docType 뜻: stmt 진술최고(압류·추심명령), xq 집행 즉시항고, iq 즉시항고, po 지급명령, rc 이행권고결정, sr 화해권고결정, md 조정갈음결정, ap 판결(항소), sp 항소심판결(상고), an 소장(답변서), co 보정명령·석명, cv 민원, tx 체납압류 통지, lt 내용증명, dc 미수채권, ot 기타.`;
+{"docType":"stmt|xq|iq|po|rc|sr|md|ap|sp|an|co|cv|tx|lt|dc|rb|pa|vc|km|ot 중 하나","docName":"서류 이름","category":"exec|civil|suit|debt|recourse|advance|voc|know|etc","title":"사건대장 제목 (30자 안)","caseNo":"사건번호 또는 문서번호, 없으면 빈 문자열","court":"법원·기관","party":"상대방 (가려진 표시 그대로)","servedDate":"송달일 또는 받은 날 YYYY-MM-DD, 모르면 null","statedDeadline":"서류에 적힌 기한 YYYY-MM-DD, 없으면 null","amount":"청구금액 등, 없으면 빈 문자열","summary":"두 문장 요약","facts":[{"label":"항목","value":"값"}],"claims":[{"claim":"상대방 주장","evidence":"서류에서 확인되는 것 또는 '확인 필요'"}],"todo":["회사가 지금 할 일"],"recommendation":"추천 대응","alternative":"대안","laws":["관련 법령 조문"],"cases":["판례 사건번호 — 확실히 아는 것만"],"draftTitle":"초안 제목","draft":"초안 본문, 모르는 값은 ○○","unclear":["읽기 어렵거나 확인이 필요한 부분"],"confidence":"high|medium|low"}
+규칙: 기한 날짜를 직접 계산하지 말고 송달일과 서류에 적힌 기한만 뽑습니다. 판례 번호는 지어내지 말고, 확실하지 않으면 cases를 빈 배열로 둡니다. docType 뜻: stmt 진술최고(압류·추심명령), xq 집행 즉시항고, iq 즉시항고, po 지급명령, rc 이행권고결정, sr 화해권고결정, md 조정갈음결정, ap 판결(항소), sp 항소심판결(상고), an 소장(답변서), co 보정명령·석명, cv 민원, tx 체납압류 통지, lt 내용증명, dc 미수채권, rb 직원 구상금, pa 사고 대지급금, vc 고객의 소리, km 지식관리, ot 기타. category 뜻: exec 압류·집행, civil 고객 민원, suit 계약·자문·소송, debt 미수채권, recourse 직원 구상금, advance 사고 대지급금, voc 고객의 소리, know 지식관리, etc 기타.`;
 const CHK_SYS = `아래 분석 결과가 서류 내용과 맞는지 검토하고 판단해 주세요. (다른 AI가 만든 분석입니다.) 같은 서류(개인정보 가려짐)와 그 분석 JSON을 받습니다. 서류 종류(docType), 송달일(servedDate), 적힌 기한(statedDeadline), 사건번호, 추천 대응이 서류 내용과 맞는지 확인하세요. 판례 번호가 의심스러우면 지적하세요. 먼저 사람이 읽을 결론을 2~3줄로 쓰고, 다음 줄에 ===나의매니저=== 를 쓴 뒤 JSON 하나를 씁니다: {"agree":true 또는 false,"diffs":[{"field":"항목","claude":"원래 값","gpt":"당신이 보는 값","comment":"이유"}],"note":"한 문장 총평"}`;
 function parseJSON(t){ const m=t.indexOf('===나의매니저==='); if(m>=0) t=t.slice(m); const a=t.indexOf('{'), b=t.lastIndexOf('}'); if(a<0||b<a) throw new Error('AI 답에서 결과를 찾지 못했습니다'); return JSON.parse(t.slice(a,b+1)); }
 const AIS = {
@@ -846,13 +861,14 @@ function installCard(){
 
 /* ---------- 앱 주소 · 설치 안내 · 사용법 ---------- */
 const APP_URL = 'https://choichangyoel-lab.github.io/mymanager/';
-const APP_VER = '17';
+const APP_VER = '18';
 const HELP = [
  ['처음 시작하기', `<ol><li>설치 안내가 뜨면 <b>앱 설치</b>(안드로이드) 또는 <b>공유 → 홈 화면에 추가</b>(아이폰)를 누릅니다.</li><li>설정 → 보안에서 <b>앱 잠금(PIN)</b>을 켭니다. 켜면 사건·사진이 암호화됩니다.</li><li>휴대폰에 Claude·ChatGPT·Gemini 앱 중 쓰는 앱을 설치하고 로그인해 둡니다.</li></ol>`],
- ['홈 — 4대 업무', `<p>미수채권 회수 · 고객 민원 · 압류·집행 서류 · 계약·자문·소송 카드를 누르면 그 업무의 사건만 모아 봅니다. 아래에는 기한이 가까운 순서로 할 일이 나옵니다.</p>`],
+ ['홈 — 업무별 카드', `<p>미수채권 회수 · 직원 구상금 · 사고 대지급금 · 고객 민원 · 고객의 소리 · 압류·집행 서류 · 계약·자문·소송 · 지식관리자 카드를 누르면 그 업무의 사건만 모아 봅니다. 아래에는 기한이 가까운 순서로 할 일이 나옵니다.</p>`],
  ['분석 — 서류 사진을 AI로 읽기', `<ol><li>가운데 <b>분석</b>에서 촬영하거나 사진·파일을 올립니다. 글은 붙여넣기도 됩니다.</li><li><b>개인정보 가리기</b>: 자동 찾기를 누르거나 손가락으로 네모를 그려 가립니다. 휴대폰 안에서만 처리합니다.</li><li><b>AI 앱에 보내기</b>: 공유 목록에서 Claude(또는 ChatGPT·Gemini)를 고르고 보냅니다. 쓰는 구독으로 분석되고 API 요금은 없습니다.</li><li>AI의 답을 전체 복사해 <b>받은 답 붙여넣기</b>에 넣으면 요약·기한·할 일·초안이 나옵니다.</li><li>필요하면 <b>교차 검토</b>로 다른 AI에게 한 번 더 확인합니다.</li></ol>`],
  ['기한 계산과 알림', `<p>진술최고 1주, 지급명령·이행권고·화해권고·조정·항소 2주, 소장 답변서 30일 등은 송달일만 넣으면 앱이 계산합니다. 말일이 주말·공휴일이면 다음 영업일로 미루고, 권장 제출일은 그보다 앞으로 잡습니다. 법정 기한이 없는 민원·내용증명 등은 날짜를 직접 정합니다. <b>캘린더 등록</b>을 누르면 D-14·7·3·1·당일 알림이 휴대폰 캘린더에 들어갑니다.</p>`],
  ['사건대장 — 기록과 과거 사례', `<p>저장한 사건을 기한 순으로 봅니다. 사건을 열면 처리 결과, 초안, 가린 사진(암호화 보관)을 남길 수 있습니다. 처리 결과를 적어 두면 다음에 비슷한 서류가 왔을 때 <b>비슷한 과거 사례</b>로 함께 보여 주고, 그 사례를 참고해 초안을 다시 쓸 수 있습니다.</p>`],
+ ['캘린더 — 엑셀 소송일정', `<ol><li>캘린더 → <b>엑셀 올리기</b>에서 .xlsx 또는 .csv 파일을 고릅니다.</li><li>찾은 일정과 읽지 못한 칸을 확인합니다. 열이 잘못 연결됐으면 <b>열 연결 확인·바꾸기</b>에서 고칩니다.</li><li><b>캘린더에 넣기</b>를 누르면 끝입니다. 파일이 바뀌면 다시 올려 <b>바꾸기</b>를 고르세요. 파일은 자동으로 다시 읽지 않습니다.</li></ol>`],
  ['판단·서식', `<p><b>판단 트리</b>: 압류 해제 요청, 추심 지급 요청을 받았을 때 질문에 답하면 처리 방향이 나옵니다. <b>서식</b>: 진술서, 이의신청서, 답변서, 내용증명 회신, 민원 회신문 등 7종을 복사해 씁니다.</p>`],
  ['보안 · 개인정보', `<ul><li>모든 기록은 이 휴대폰에만 저장되고 서버로 가지 않습니다.</li><li>PIN 잠금을 켜면 사건·사진을 암호화하고, 자동 잠금·앱 전환 시 화면 가림이 작동합니다.</li><li>AI 앱에는 가린 사진과 이름 등을 [인물1]처럼 바꾼 글만 보냅니다. AI 앱 쪽 기록이 남지 않게 하려면 각 앱의 임시 채팅을 쓰세요.</li><li>목록과 캘린더에는 상대방 이름을 보이지 않게 할 수 있습니다.</li></ul>`],
  ['백업 · 기기 변경', `<p>설정 → 백업에서 파일로 내보내고, 새 휴대폰에서 가져오기로 옮깁니다. PIN이 켜져 있으면 백업도 암호화됩니다.</p>`]
@@ -874,10 +890,11 @@ function autoInstall(){
 }
 /* 코치마크 */
 const TOUR = [
- ['.tabs [data-tab=home]','홈','4대 업무(미수채권·민원·압류집행·계약소송)와 기한이 가까운 일을 한눈에 봅니다.'],
+ ['.tabs [data-tab=home]','홈','업무 8가지(미수채권·직원 구상금·사고 대지급금·민원·고객의 소리·압류집행·소송·지식관리)와 기한이 가까운 일을 한눈에 봅니다.'],
  ['[data-act=toan]','서류 올려서 분석','결정문·소장·민원서를 찍거나 파일로 올리면 AI가 읽고 요약·기한·초안을 만들어 줍니다.'],
  ['.tabs [data-tab=ai]','분석','촬영 → 개인정보 가리기 → Claude·ChatGPT·Gemini 앱에 보내기 → 받은 답 붙여넣기 순서로 진행합니다. 쓰는 구독으로 분석됩니다.'],
  ['.tabs [data-tab=list]','사건대장','저장한 사건을 기한 순으로 봅니다. 처리 결과를 적어 두면 다음에 비슷한 일이 오면 과거 사례로 보여 줍니다.'],
+ ['.tabs [data-tab=cal]','캘린더','회사 소송일정 엑셀을 올리면 기일이 달력에 자동으로 표시됩니다. 사건대장의 기한도 함께 보입니다.'],
  ['.fab','직접 등록','서류 없이 일정을 넣거나, 기한 없는 민원·내용증명은 날짜를 직접 정해 등록합니다.'],
  ['.tabs [data-tab=tpl]','판단·서식','압류 해제·추심 지급 판단 트리와 진술서·답변서 등 서식 7종이 있습니다.'],
  ['.tabs [data-tab=set]','설정','AI 앱 선택, PIN 잠금, 앱 주소 복사, 사용법 안내가 여기 있습니다.']];
@@ -899,13 +916,224 @@ function showTour(){
 function endTour(){ tourI=-1; $('#coach').classList.remove('on'); prefs.tourDone=true; savePrefs(); }
 addEventListener('resize', ()=>{ if(tourI>=0) showTour(); });
 
+/* ---------- 소송 일정 · 캘린더 ---------- */
+const EK = {day:['기일','#1F3A68'], sen:['선고','#B42318'], due:['기한','#8A4B08'], etc:['기타','#5B6475']};
+const evType = k => /선고/.test(k)?'sen':/기한|마감|만료|제출|답변서|준비서면|이유서|이의|항소장|보정|납부/.test(k)?'due':/기일|변론|조정|심문|화해|감정|검증|증인|신문|심리|공판|배당|매각|입찰/.test(k)?'day':'etc';
+const normNo = s => (String(s||'').match(/(?:19|20)?\d{2}\s*[가-힣]{1,3}\s*\d+/)||[''])[0].replace(/\s/g,'');
+const evKey = e => [normNo(e.no)||String(e.title||e.party||'').replace(/\s/g,''), e.date, e.time||'', String(e.kind||'').replace(/\s/g,'')].join('|');
+const evTitle = e => e.title || e.no || (e.party?mask(e.party):'') || '(사건명 없음)';
+const evCase = e => { const n=normNo(e.no); return n ? cases.find(c=>normNo(c.no)===n) : null; };
+const evSort = (a,b) => (a.date+(a.time||'99'))<(b.date+(b.time||'99'))?-1:1;
+/* 달력에 나올 것 = 엑셀·직접 넣은 일정 + 사건대장의 기한 */
+function calItems(){
+  const xs = events.map(e=>({date:e.date, time:e.time||'', type:evType(e.kind), label:e.kind||'일정', title:evTitle(e), sub:[e.title?e.no:'', [e.court,e.place].filter(Boolean).join(' '), !prefs.maskList?e.party:''].filter(Boolean).join(' · '), ev:e.id}));
+  cases.forEach(c=>{ const d=due(c); if(d) xs.push({date:d, time:'', type:'due', label:c.rec?'권장 제출':'기한', title:c.title||'(제목 없음)', sub:[c.no,c.exp&&c.exp!==d?'만료일 '+kd(c.exp):''].filter(Boolean).join(' · '), cs:c.id, done:c.done}); });
+  return xs.sort(evSort);
+}
+function calRow(x, showDate){
+  const past = x.done || diff(x.date)<0;
+  return `<button class="case" ${x.ev?`data-ev="${x.ev}"`:`data-open="${x.cs}"`} style="--c:${EK[x.type][1]};${past?'opacity:.62':''}">
+    <div class="row"><span class="small" style="color:${EK[x.type][1]};font-weight:700">${esc(x.label)}${x.time?' · '+x.time:''}</span>${x.done?'<span class="pill grn">완료</span>':`<span class="pill ${diff(x.date)<0?'gry':tone(diff(x.date))}">${dlabel(diff(x.date))}</span>`}</div>
+    <b>${esc(x.title)}</b>${showDate||x.sub?`<div class="small">${[showDate?kd(x.date):'',esc(x.sub)].filter(Boolean).join(' · ')}</div>`:''}</button>`;
+}
+V.cal = () => {
+  const t0=today(); if(!st.cd) st.cd=t0; if(!st.cm) st.cm=st.cd.slice(0,7);
+  const all=calItems(), by={}; all.forEach(x=>(by[x.date]=by[x.date]||[]).push(x));
+  const [y,m]=st.cm.split('-').map(Number), first=new Date(y,m-1,1), days=new Date(y,m,0).getDate(), cells=[];
+  for(let i=0;i<first.getDay();i++) cells.push('<span></span>');
+  for(let d=1;d<=days;d++){
+    const s=st.cm+'-'+String(d).padStart(2,'0'), xs=by[s]||[], w=pd(s).getDay(), red=w===0||HOL[s];
+    cells.push(`<button class="cday" data-cday="${s}" aria-pressed="${st.cd===s}" aria-label="${m}월 ${d}일${HOL[s]?' '+HOL[s]:''} 일정 ${xs.length}건"><i class="${s===t0?'now':''}" style="${s===t0?'':red?'color:var(--red)':w===6?'color:#2457A6':''}">${d}</i>${xs.slice(0,xs.length>3?2:3).map(x=>`<em style="background:${EK[x.type][1]};${x.done||s<t0?'opacity:.55':''}">${esc(x.cs?'기한':x.label.replace(/\s/g,'').replace(/^제?\d+[차회]/,'').replace(/(기일|제출|기한)$/,'')||x.label)}</em>`).join('')}${xs.length>3?`<small>+${xs.length-2}</small>`:''}</button>`);
+  }
+  const sel=by[st.cd]||[], next=all.filter(x=>x.date>=t0&&!x.done&&x.date!==st.cd), mon=all.filter(x=>x.date.startsWith(st.cm)).length;
+  const up=events.filter(e=>e.date>=t0).length;
+  return `<div class="bar"><h2 style="padding-left:12px">캘린더</h2><button class="chip" data-act="evnew">+ 일정</button><button class="chip" data-act="xlopen" style="background:var(--navy);color:#fff;border-color:var(--navy)">엑셀 올리기</button></div>
+  <div class="card" style="padding:10px 6px 8px">
+    <div class="row" style="padding:0 4px 6px"><button class="ib" data-act="cprev" aria-label="이전 달">${back}</button><b style="font-size:17px">${y}년 ${m}월 <span class="small" style="font-weight:400">${mon}건</span></b><span style="display:flex;align-items:center"><button class="chip" data-act="ctoday">오늘</button><button class="ib" data-act="cnext" aria-label="다음 달" style="transform:scaleX(-1)">${back}</button></span></div>
+    <div class="cgrid chead">${WK.map((w,i)=>`<span style="${i===0?'color:var(--red)':i===6?'color:#2457A6':''}">${w}</span>`).join('')}</div>
+    <div class="cgrid">${cells.join('')}</div>
+    <div class="small" style="display:flex;gap:12px;padding:8px 8px 0;flex-wrap:wrap">${Object.values(EK).map(v=>`<span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${v[1]};margin-right:4px"></i>${v[0]}</span>`).join('')}</div>
+  </div>
+  <div style="padding:16px 16px 0" class="row"><b style="font-size:15px">${kd(st.cd)}${HOL[st.cd]?` <span class="small" style="color:var(--red)">${HOL[st.cd]}</span>`:''}</b><span class="small">${sel.length}건</span></div>
+  ${sel.length?sel.map(x=>calRow(x)).join(''):`<div class="small" style="padding:10px 16px 0">${events.length||cases.length?'이날은 일정이 없습니다.':'아직 일정이 없습니다. 위 [엑셀 올리기]로 회사 소송일정 파일을 올려 주세요.'}</div>`}
+  ${next.length?`<div style="padding:18px 16px 0" class="row"><b style="font-size:15px">다가오는 일정</b><span class="small">${next.length}건</span></div>${next.slice(0,st.cmore?200:10).map(x=>calRow(x,true)).join('')}${next.length>10&&!st.cmore?'<div style="padding:10px 12px 0"><button class="btn ghost" data-act="cmore">더 보기</button></div>':''}`:''}
+  ${up?`<div class="card"><h3>알림</h3><button class="btn ghost" data-act="icsall">다가오는 소송 일정 ${up}건을 휴대폰 캘린더에 등록</button><div class="small" style="margin-top:6px">하루 전과 7일 전에 알림이 옵니다. 여러 번 등록하면 휴대폰 캘린더에 겹쳐 보일 수 있습니다.</div></div>`:''}`;
+};
+V.evform = () => {
+  const d=st.ed, inp=(k,l,p,ty)=>`<label class="field">${l}<input ${ty?`type="${ty}"`:''} autocomplete="off" id="e-${k}" value="${esc(d[k]||'')}" placeholder="${p||''}"></label>`;
+  return `<div class="bar"><button class="ib" data-act="evcancel" aria-label="뒤로">${back}</button><h2>${d.id?'일정 수정':'일정 추가'}</h2></div>
+  <div class="card">${inp('date','날짜','','date')}${inp('time','시간 (없으면 비워 두세요)','','time')}${inp('kind','일정 종류','예: 변론기일, 선고기일, 준비서면 제출')}${inp('title','사건명','예: 대여금')}${inp('no','사건번호','예: 2026가단12345')}${inp('court','법원·재판부','예: 인천지방법원 민사3단독')}${inp('place','장소','예: 412호 법정')}${inp('party','상대방·당사자','예: 원고 김○○')}
+    <label class="field">메모<textarea id="e-memo" rows="3" autocomplete="off">${esc(d.memo||'')}</textarea></label>
+    ${d.src==='xl'?'<div class="small" style="margin-top:10px;color:var(--amb)">엑셀에서 온 일정입니다. 파일을 다시 올려 [바꾸기]를 하면 파일 내용으로 돌아가니 엑셀도 함께 고쳐 주세요.</div>':''}</div>
+  <div style="padding:16px 12px 0;display:grid;gap:8px"><button class="btn" data-act="evsave">저장</button>${d.id?'<button class="btn warn" data-act="evdel">삭제</button>':''}</div>`;
+};
+function evModal(id){
+  const e=events.find(x=>x.id===id); if(!e) return; st.eid=id; const c=evCase(e);
+  modal(`<div class="row"><b style="font-size:16px">${esc(evTitle(e))}</b><button class="ib" data-act="mclose" aria-label="닫기">✕</button></div>
+  <dl class="kv" style="margin:4px 0 14px">${[['일정',e.kind],['날짜',kd(e.date)+(e.time?' '+e.time:'')+' · '+dlabel(diff(e.date))],['사건번호',e.no],['법원',e.court],['장소',e.place],['당사자',e.party],['메모',e.memo],['엑셀',e.src==='xl'?e.from:'']].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd style="font-weight:500;white-space:pre-wrap;word-break:break-word">${esc(x[1])}</dd>`).join('')}</dl>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="evedit">수정</button><button class="btn ghost" data-act="evno" ${e.no?'':'disabled'}>사건번호 복사</button></div>
+  <button class="btn ${c?'ghost':''}" data-act="evics" style="margin-top:8px">휴대폰 캘린더에 알림 등록</button>${c?`<button class="btn" data-open="${c.id}" style="margin-top:8px">사건대장에서 열기</button>`:''}`);
+}
+function evIcs(list){
+  const now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z', e=s=>String(s||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n'), pv=prefs.calPrivate;
+  const one=x=>{ const d=x.date.replace(/-/g,''), h=x.time||'09:00', s=h.replace(':','')+'00', eh=String(Math.min(23,+h.slice(0,2)+1)).padStart(2,'0')+(+h.slice(0,2)===23?'5900':h.slice(3)+'00');
+    const al=['-P7D','-P1D'].map(t=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e(pv?'법무 일정':x.kind),'TRIGGER:'+t,'END:VALARM']).flat();
+    return ['BEGIN:VEVENT','UID:'+x.id+'@mymanager','DTSTAMP:'+now,'DTSTART:'+d+'T'+s,'DTEND:'+d+'T'+eh,'SUMMARY:'+e(pv?'[나의매니저] 법무 일정':'[나의매니저] '+x.kind+' · '+evTitle(x)),
+      'DESCRIPTION:'+e(pv?'자세한 내용은 나의매니저 앱에서 확인':[x.no,x.court,x.memo].filter(Boolean).join('\n')),...(!pv&&(x.court||x.place)?['LOCATION:'+e([x.court,x.place].filter(Boolean).join(' '))]:[]),...al,'END:VEVENT']; };
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//mymanager//KO','CALSCALE:GREGORIAN',...list.map(one).flat(),'END:VCALENDAR'].join('\r\n');
+}
+
+/* ---------- 엑셀 읽기 (외부 라이브러리·서버 없이 기기 안에서) ---------- */
+async function unzip(buf){
+  const v=new DataView(buf), u=new Uint8Array(buf); let p=buf.byteLength-22;
+  while(p>=0 && v.getUint32(p,true)!==0x06054b50) p--; if(p<0) throw new Error('엑셀 파일이 손상되었습니다');
+  const n=v.getUint16(p+10,true), out={}; let q=v.getUint32(p+16,true);
+  for(let i=0;i<n;i++){ const m=v.getUint16(q+10,true), cs=v.getUint32(q+20,true), nl=v.getUint16(q+28,true), xl=v.getUint16(q+30,true), cl=v.getUint16(q+32,true), lo=v.getUint32(q+42,true); out[td.decode(u.subarray(q+46,q+46+nl)).replace(/\\/g,'/')]={m,cs,lo}; q+=46+nl+xl+cl; }
+  return {names:Object.keys(out), async text(name){ const f=out[name]; if(!f) return null; const s=f.lo+30+v.getUint16(f.lo+26,true)+v.getUint16(f.lo+28,true), d=u.subarray(s,s+f.cs); if(f.m===0) return td.decode(d);
+    if(!window.DecompressionStream) throw new Error('휴대폰 브라우저가 오래되어 엑셀을 바로 못 읽습니다. 엑셀에서 표를 복사해 아래 칸에 붙여 넣어 주세요');
+    return new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text(); }};
+}
+const XT=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+const colN=r=>{ let n=0; for(const c of r.match(/^[A-Z]+/)[0]) n=n*26+c.charCodeAt(0)-64; return n-1; };
+function serial(n, d1904){ if(d1904) n+=1462; const min=Math.round(n*1440), dd=Math.floor(min/1440), mm=min%1440, hm=String(Math.floor(mm/60)).padStart(2,'0')+':'+String(mm%60).padStart(2,'0'); if(dd===0) return hm; const d=new Date(Date.UTC(1899,11,30)+dd*864e5); return d.toISOString().slice(0,10)+(mm?' '+hm:''); }
+async function readXlsx(buf){
+  const z=await unzip(buf), px=s=>new DOMParser().parseFromString(s,'application/xml');
+  const wbt=await z.text('xl/workbook.xml'); if(!wbt) throw new Error('엑셀(.xlsx) 파일이 아닙니다');
+  const wb=px(wbt), rel={}; XT(px(await z.text('xl/_rels/workbook.xml.rels')||'<a/>'),'Relationship').forEach(r=>rel[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const d1904=/^(1|true)$/.test((XT(wb,'workbookPr')[0]||{getAttribute(){}}).getAttribute('date1904')||'');
+  const tx=n=>XT(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+  const sst=XT(px(await z.text('xl/sharedStrings.xml')||'<a/>'),'si').map(tx);
+  const sty=px(await z.text('xl/styles.xml')||'<a/>'), fm={}; XT(sty,'numFmt').forEach(f=>fm[f.getAttribute('numFmtId')]=f.getAttribute('formatCode')||'');
+  const cx=XT(sty,'cellXfs')[0], isD=cx?XT(cx,'xf').map(x=>{ const i=+x.getAttribute('numFmtId'); if(fm[i]!==undefined) return /[ymdhs]/i.test(fm[i].replace(/"[^"]*"|\[[^\]]*\]|\\.|_.|General/gi,'')); return (i>=14&&i<=22)||(i>=27&&i<=36)||(i>=45&&i<=47)||(i>=50&&i<=58); }):[];
+  const sheets=[];
+  for(const s of XT(wb,'sheet')){
+    if(/hidden/i.test(s.getAttribute('state')||'')) continue;
+    const rid=[...s.attributes].find(a=>a.localName==='id'&&a.name!=='sheetId'), tg=rid&&rel[rid.value]; if(!tg) continue;
+    const xml=await z.text(tg[0]==='/'?tg.slice(1):'xl/'+tg.replace(/^\.\//,'')); if(!xml) continue; const doc=px(xml), g=[]; let rn=-1;
+    for(const r of XT(doc,'row')){ rn=r.getAttribute('r')?+r.getAttribute('r')-1:rn+1; if(rn>=5000) break; const row=g[rn]=[]; let cn=-1;
+      for(const c of XT(r,'c')){ const ref=c.getAttribute('r'); cn=ref?colN(ref):cn+1; if(cn>=80) continue; const t=c.getAttribute('t'), ve=XT(c,'v')[0], raw=ve?ve.textContent:''; let val='';
+        if(t==='s') val=sst[+raw]||''; else if(t==='inlineStr') val=tx(c); else if(t==='e') val=''; else if(t==='str'||t==='d') val=raw.replace(/^(\d{4}-\d\d-\d\d)T(\d\d:\d\d).*/,'$1 $2'); else if(raw!==''){ const n=+raw; val=isD[+c.getAttribute('s')||0]&&n>=0&&n<200000?serial(n,d1904):String(n); }
+        row[cn]=val.trim(); } }
+    const mg=XT(doc,'mergeCell').map(m=>{ const [a,b]=m.getAttribute('ref').split(':'); return {c1:colN(a),r1:+a.match(/\d+/)[0]-1,c2:colN(b||a),r2:+(b||a).match(/\d+/)[0]-1}; });
+    mg.forEach(m=>{ const v0=(g[m.r1]||[])[m.c1]; if(!v0) return; for(let r=m.r1+1;r<=Math.min(m.r2,g.length-1);r++) (g[r]=g[r]||[])[m.c1]=v0; });
+    sheets.push({name:s.getAttribute('name'), g:Array.from(g,x=>Array.from(x||[],v=>v||'')), mg});
+  }
+  return sheets;
+}
+function readCsv(t){ t=t.replace(/^\uFEFF/,''); const h=t.slice(0,2000), sep=(h.match(/\t/g)||[]).length>=(h.match(/,/g)||[]).length&&/\t/.test(h)?'\t':','; const g=[]; let row=[],cur='',q=false;
+  for(let i=0;i<t.length;i++){ const c=t[i]; if(q){ if(c==='"'){ if(t[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; } else if(c==='"'&&cur==='') q=true; else if(c===sep){ row.push(cur.trim()); cur=''; } else if(c==='\n'){ row.push(cur.trim()); g.push(row); row=[]; cur=''; } else if(c!=='\r') cur+=c; }
+  if(cur||row.length){ row.push(cur.trim()); g.push(row); } return [{name:'표', g, mg:[]}]; }
+
+/* 날짜·시간 글자 풀기 — 한 칸에 여러 개도 가능 */
+const DRE = /(\d{1,2})\/(\d{1,2})\/(20\d\d)(?!\d)|(?<!\d)(20\d\d)\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})(?!\d)|(?<![\d.])['’]?(\d\d)\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})(?!\d)|(?<!\d)(20\d\d)([01]\d)([0-3]\d)(?!\d)|(?<![\d.\-\/])(\d{1,2})\s*(?:월\s*|[\/.\-]\s*)(\d{1,2})(?![\d:])\s*일?/g;
+function parseTime(s){ const m=String(s||'').match(/(오전|오후|am|pm)?\s*(?<![\d.])(\d{1,2})\s*(?::|시)\s*(?:(\d{1,2})|(반))?/i); if(!m) return null; let h=+m[2], mi=m[4]?30:+(m[3]||0); if(h>23||mi>59) return null; let g=false; if(/오후|pm/i.test(m[1]||'')){ if(h<12) h+=12; } else if(/오전|am/i.test(m[1]||'')){ if(h===12) h=0; } else if(h>=1&&h<=6){ h+=12; g=true; } return {t:String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'), g}; }
+function parseDates(s, yearHint, loose){
+  s=String(s||''); if(loose && /^\d{5}(\.\d+)?$/.test(s) && +s>36526 && +s<73050) s=serial(+s);
+  const out=[], ms=[...s.matchAll(DRE)];
+  ms.forEach((m,i)=>{ let y,mo,d,guess=false; if(m[1]){ mo=+m[1]; d=+m[2]; y=+m[3]; } else if(m[4]){ y=+m[4]; mo=+m[5]; d=+m[6]; } else if(m[7]){ y=2000+ +m[7]; mo=+m[8]; d=+m[9]; } else if(m[10]){ y=+m[10]; mo=+m[11]; d=+m[12]; } else { mo=+m[13]; d=+m[14]; guess=true; const n=new Date(); y=yearHint||n.getFullYear(); if(!yearHint){ const k=(new Date(y,mo-1,d)-n)/864e5; if(k<-183) y++; else if(k>183) y--; } }
+    if(y<2000||y>2060||mo<1||mo>12||d<1||new Date(y,mo-1,d).getDate()!==d) return;
+    const a=m.index+m[0].length, b=i+1<ms.length?ms[i+1].index:s.length, tm=parseTime(s.slice(a,b).replace(/\([월화수목금토일]\)/,''));
+    out.push({date:y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0'), time:tm?tm.t:'', tg:!!(tm&&tm.g), guess, pre:s.slice(i?ms[i-1].index+ms[i-1][0].length:0,m.index), post:s.slice(a,b)}); });
+  return out;
+}
+const KIND = /(변론\s*준비\s*(?:기일)?|변론\s*종결|변론\s*(?:기일)?|판결\s*선고\s*(?:기일)?|선고\s*(?:기일)?|조정\s*(?:기일)?|심문\s*(?:기일)?|화해권고|감정\s*(?:기일)?|현장검증|검증\s*(?:기일)?|증인\s*신문|공판\s*(?:기일)?|배당\s*기일|매각\s*기일|답변서\s*(?:제출)?\s*(?:기한)?|준비서면\s*(?:제출)?\s*(?:기한)?|항소이유서\s*(?:제출)?\s*(?:기한)?|상고이유서\s*(?:제출)?\s*(?:기한)?|항소\s*기한|상고\s*기한|이의신청\s*(?:기한)?|보정\s*(?:기한)?)/;
+const ROLES = {'':'안 씀',date:'날짜(일정)',time:'시간',kind:'일정 종류',no:'사건번호',title:'사건명',court:'법원·재판부',place:'장소',party:'상대방·당사자',memo:'메모'};
+const DHDR = /일자|날짜|기일|일시|기한|마감|만료|선고|변론|예정일|조정일|제출일|^일정$|^date$/i, NOTSCH = /접수|제소|제기|송달|등록|작성|수정|의뢰|수임|확정|종결|판결일|계약|입금|지급|발생|배정/;
+function guessRole(h){ h=h.replace(/\s/g,'');
+  if(/사건번호|사건no|관리번호/i.test(h)) return 'no'; if(/사건명|건명|소송명|제목|사건내용|^사건$|사건개요/.test(h)) return 'title';
+  if(/시간|시각/.test(h)) return 'time'; if(/장소|법정|호실/.test(h)) return 'place'; if(/법원|재판부|관할|계속기관/.test(h)) return 'court';
+  if(/기일(종류|구분|내용|명)|일정(종류|구분|내용|명)|^(구분|종류|내용)$/.test(h)) return 'kind';
+  if(DHDR.test(h)&&!NOTSCH.test(h)) return 'date';
+  if(/원고|피고|상대방|당사자|채무자|채권자|신청인|의뢰인/.test(h)&&!/대리|변호|소가|금액/.test(h)) return 'party';
+  if(/비고|메모|특이|진행|경과|현황|담당|참고/.test(h)) return 'memo'; return ''; }
+function setupSheet(s, fname){
+  const g=s.g; let best=-1, bs=1;
+  g.slice(0,20).forEach((r,i)=>{ const sc=r.filter(v=>v&&v.length<=20&&!parseDates(v).length&&(guessRole(v)||NOTSCH.test(v)||/^(no\.?|번호|연번|순번)$/i.test(v))).length; if(sc>bs){ bs=sc; best=i; } });
+  s.hr=best; const w=Math.max(0,...g.map(r=>r.length)); let heads=[], start=best+1;
+  if(best>=0){ const H=i=>{ const r=[...(g[i]||[])]; s.mg.filter(m=>m.r1<=i&&m.r2>=i&&m.c2>m.c1).forEach(m=>{ for(let c=m.c1;c<=m.c2;c++) r[c]=r[c]||r[m.c1]; }); return r; };
+    const a=H(best), b=H(best+1), two=(g[best+1]||[]).some(Boolean) && !(g[best+1]||[]).some(v=>parseDates(v).length||normNo(v)) && (g[best+1]||[]).filter(v=>v&&guessRole(v)).length>=2;
+    for(let c=0;c<w;c++) heads[c]=[a[c],two?b[c]:''].filter((v,i,x)=>v&&x.indexOf(v)===i).join(' ').replace(/\s+/g,' '); if(two) start++; }
+  s.start=start; const body=g.slice(start); s.cols=[];
+  for(let c=0;c<w;c++){ const vs=body.map(r=>r[c]).filter(Boolean); if(!vs.length) continue; const h=heads[c]||''; let role=h?guessRole(h):'';
+    const nd=vs.filter(v=>v.length<40&&parseDates(v).length&&!normNo(v)).length;
+    if(role==='date' && !vs.some(v=>parseDates(v,0,true).length)) role=vs.some(v=>KIND.test(v))?'kind':'';
+    if(best<0){ if(vs.filter(v=>normNo(v)).length>=vs.length*.6) role='no'; else if(nd>=vs.length*.6) role='date'; else if(vs.filter(v=>/법원|지원/.test(v)).length>=vs.length*.6) role='court'; else if(vs.filter(v=>KIND.test(v)).length>=vs.length*.6) role='kind'; }
+    s.cols.push({c, h:h||('열 '+String.fromCharCode(65+c%26)), role, ex:vs[0].slice(0,30), dl:nd>=vs.length*.6}); }
+  if(!s.cols.some(x=>x.role==='date')) s.cols.filter(x=>x.dl&&!x.role&&!NOTSCH.test(x.h)).forEach(x=>x.role='date');
+  const yh=String(s.name+' '+fname).match(/(?<!\d)(20[2-4]\d)(?!\d)|(?<!\d)(2\d)년/); s.year=yh?(yh[1]?+yh[1]:2000+ +yh[2]):0; s.on=s.cols.some(x=>x.role==='date'); }
+function buildEvents(X){
+  const out=[], miss=[], seen=new Set(); let guess=0, pm=0;
+  X.sheets.filter(s=>s.on).forEach(s=>{ let last=null; const by=r=>s.cols.filter(x=>x.role===r);
+    s.g.slice(s.start).forEach((row,ri)=>{ if(!row.some(Boolean)) return; const jn=r=>by(r).map(x=>row[x.c]).filter(Boolean);
+      const id={no:jn('no').join(' '), title:jn('title').join(' '), court:jn('court').filter((v,i,a)=>a.indexOf(v)===i).join(' '), party:by('party').filter(x=>row[x.c]).map(x=>(by('party').length>1||/^(원고|피고|채권자|채무자)$/.test(x.h)?x.h+' ':'')+row[x.c]).join(' / ')};
+      const dc=by('date').filter(x=>row[x.c]); if(!id.no&&!id.title&&!id.party){ if(last&&dc.length) Object.assign(id,last,{court:id.court||last.court}); } else last={...id};
+      const kc=jn('kind').join(' '), memo=by('memo').filter(x=>row[x.c]).map(x=>(by('memo').length>1?x.h+': ':'')+row[x.c]).join('\n'), tcell=jn('time')[0]||''; let tc=parseTime(/^0?\.\d+$/.test(tcell)?serial(+tcell):tcell);
+      dc.forEach(x=>{ const ps=parseDates(row[x.c], s.year, true);
+        if(!ps.length){ miss.push({s:s.name, r:s.start+ri+1, h:x.h, v:row[x.c], t:id.title||id.no}); return; }
+        ps.forEach(p=>{ const seg=(p.post.match(KIND)||(ps.length>1||!p.post.trim()?p.pre.match(KIND):null)||[])[0], hk=x.h.replace(/^(차기|다음|최근|향후|예정)\s*/,''), gen=/^(일자|날짜|기일|일시|일정|기한|예정일|date|열 .)$/i.test(hk.replace(/\s/g,''));
+          const kind=(seg||(by('date').length>1&&!gen?hk:kc)||(gen?(KIND.exec(row[x.c])||[])[0]:hk)||(/기한/.test(hk)?'기한':'기일')).replace(/\s+/g,' ').trim().slice(0,30);
+          const tm=p.time?{t:p.time,g:p.tg}:(by('date').length===1||x===dc[0])?tc:null; if(p.guess) guess++; if(tm&&tm.g) pm++;
+          const e={...id, date:p.date, time:tm?tm.t:'', kind, place:jn('place').join(' '), memo, src:'xl', from:X.name+(X.sheets.length>1?' · '+s.name:'')}; const k=evKey(e); if(seen.has(k)) return; seen.add(k); out.push(e); }); }); }); });
+  return {out:out.sort(evSort), miss, guess, pm};
+}
+async function loadXl(file){
+  if(file.size>2e7) throw new Error('파일이 너무 큽니다 (20MB까지)');
+  const buf=await file.arrayBuffer(), u=new Uint8Array(buf); let sheets;
+  if(u[0]===0x50&&u[1]===0x4B) sheets=await readXlsx(buf);
+  else if(u[0]===0xD0&&u[1]===0xCF) throw new Error('옛 형식(.xls)이거나 암호가 걸린 파일입니다. 엑셀에서 암호를 풀고 [다른 이름으로 저장 → Excel 통합 문서(.xlsx)]로 저장해 올려 주세요');
+  else if(/\.(csv|txt|tsv)$/i.test(file.name)){ let t; try{ t=new TextDecoder('utf-8',{fatal:true}).decode(buf); }catch(e){ t=new TextDecoder('euc-kr').decode(buf); } sheets=readCsv(t); }
+  else throw new Error('읽을 수 없는 파일입니다. 회사 문서보안(DRM)이 걸린 파일이면 보안을 해제해 저장하거나, 표를 복사해 아래 칸에 붙여 넣어 주세요');
+  startXl(sheets, file.name);
+}
+function startXl(sheets, name){ sheets=sheets.filter(s=>s.g.some(r=>r.some(Boolean))); if(!sheets.length) throw new Error('내용이 있는 시트가 없습니다'); sheets.forEach(s=>setupSheet(s,name)); st.xl={name, sheets, mode:events.some(e=>e.src==='xl')?'swap':'add'}; st.tab='cal'; go('xl'); }
+V.xl = () => {
+  const X=st.xl, bar=`<div class="bar"><button class="ib" data-act="xlback" aria-label="뒤로">${back}</button><h2>엑셀로 일정 넣기</h2></div>`, old=events.filter(e=>e.src==='xl').length;
+  if(!X||!X.sheets) return bar+`<div class="card"><h3>회사 소송일정 파일 올리기</h3>
+    <label class="btn" style="cursor:pointer">엑셀 파일 고르기 (.xlsx, .csv)<input type="file" id="xl-file" accept=".xlsx,.xlsm,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="display:none"></label>
+    ${X&&X.err?`<div class="banner" style="margin:10px 0 0">${esc(X.err)}</div>`:''}
+    <div class="small" style="margin-top:8px;line-height:1.6">날짜, 사건번호, 사건명, 법원, 시간 같은 열을 자동으로 알아봅니다. 넣기 전에 결과를 먼저 보여 드립니다. 파일은 이 휴대폰 안에서만 읽고 어디로도 보내지 않습니다.</div></div>
+    <div class="card"><h3>파일이 안 열리면 · 표 붙여넣기</h3><textarea id="xl-text" rows="4" autocomplete="off" placeholder="엑셀에서 제목 줄까지 선택해 복사한 뒤 여기에 붙여 넣으세요" style="width:100%;border:1px solid #C5CBD6;border-radius:10px;padding:10px;font-size:15px"></textarea><button class="btn ghost" data-act="xlpaste" style="margin-top:8px">붙여 넣은 표 읽기</button></div>
+    ${old?`<div class="card"><h3>엑셀에서 넣은 일정 ${old}건</h3><button class="btn warn" data-act="xlclear">엑셀 일정만 모두 지우기</button></div>`:''}`;
+  const R0=buildEvents(X), n=R0.out.length, t0=today(), up=R0.out.filter(e=>e.date>=t0), show=up.length?up:R0.out;
+  return bar+`<div class="card"><div class="small" style="word-break:break-all">${esc(X.name)}</div><b style="font-size:18px">일정 ${n}건을 찾았습니다</b><div class="small">앞으로 ${up.length}건 · 지난 일정 ${n-up.length}건</div>
+    ${R0.guess?`<div class="small" style="color:var(--amb);margin-top:6px">연도가 없는 날짜 ${R0.guess}건은 연도를 추정했습니다. 확인해 주세요.</div>`:''}${R0.pm?`<div class="small" style="color:var(--amb);margin-top:6px">오전·오후 표시가 없는 1~6시 ${R0.pm}건은 오후로 보았습니다.</div>`:''}
+    ${n?'':'<div class="banner" style="margin:10px 0 0">날짜 열을 찾지 못했습니다. 아래 [열 연결]에서 날짜가 있는 열을 골라 주세요.</div>'}</div>
+  ${R0.miss.length?`<div class="banner" style="background:#FFF4E5;border-color:#F2C98A;color:#6B4A1E"><b>날짜로 읽지 못해 빠지는 칸 ${R0.miss.length}개</b>${R0.miss.slice(0,st.xlm?500:5).map(m=>`<div style="margin-top:4px">${m.r}행 ${esc(m.t)} · ${esc(m.h)}: “${esc(m.v.slice(0,40))}”</div>`).join('')}${R0.miss.length>5&&!st.xlm?'<button class="chip" data-act="xlmiss" style="margin-top:8px">모두 보기</button>':''}</div>`:''}
+  ${show.length?`<div style="padding:16px 16px 0"><b style="font-size:15px">미리보기</b> <span class="small">${show.length>5?'가까운 5건':''}</span></div>${show.slice(0,5).map(e=>`<div class="case" style="--c:${EK[evType(e.kind)][1]}"><div class="row"><span class="small" style="color:${EK[evType(e.kind)][1]};font-weight:700">${esc(e.kind)}</span><span class="small">${kd(e.date)}${e.time?' '+e.time:''}</span></div><b>${esc(evTitle(e))}</b><div class="small">${esc([e.title?e.no:'',e.court,e.place].filter(Boolean).join(' · '))}</div></div>`).join('')}`:''}
+  <div class="card"><details ${n?'':'open'}><summary style="font-weight:700;min-height:32px;cursor:pointer">열 연결 확인·바꾸기</summary>${X.sheets.map((s,i)=>`<div style="margin-top:10px">${X.sheets.length>1?`<label class="chk"><input type="checkbox" data-xs="${i}" ${s.on?'checked':''}><b>시트: ${esc(s.name)}</b></label>`:''}${s.on||X.sheets.length===1?s.cols.map((c,j)=>`<label class="row" style="padding:6px 0;border-top:1px solid #EEF0F3"><span style="font-size:13.5px;flex:1"><b>${esc(c.h)}</b><span class="small" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.ex)}</span></span><select data-xc="${i},${j}" aria-label="${esc(c.h)} 열의 뜻" style="width:132px;min-height:42px;border:1px solid #C5CBD6;border-radius:10px;padding:0 8px;background:#fff;font-size:16px">${Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${c.role===k?'selected':''}>${v}</option>`).join('')}</select></label>`).join(''):''}</div>`).join('')}</details></div>
+  ${old?`<div class="card"><h3>전에 엑셀로 넣은 일정 ${old}건은</h3>${[['swap','이번 파일 내용으로 바꾸기','기일이 바뀌었거나 새로 정리한 전체 파일일 때'],['add','그대로 두고 새 일정만 추가','다른 사건 파일일 때 (같은 일정은 한 번만 넣음)']].map(o=>`<label class="chk" style="align-items:flex-start;padding:6px 0"><input type="radio" name="xlmode" value="${o[0]}" ${X.mode===o[0]?'checked':''}><span>${o[1]}<span class="small" style="display:block">${o[2]}</span></span></label>`).join('')}<div class="small">직접 추가한 일정과 사건대장은 그대로 둡니다.</div></div>`:''}
+  <div style="padding:16px 12px 0"><button class="btn" data-act="xlsave" ${n?'':'disabled style="opacity:.5"'}>캘린더에 ${n}건 넣기</button></div>`;
+};
+function saveXl(){
+  const X=st.xl, got=buildEvents(X).out, prev=new Map(events.filter(e=>e.src==='xl').map(e=>[evKey(e),e.id])), keep=X.mode==='swap'?events.filter(e=>e.src!=='xl'):events, have=new Set(keep.map(evKey));
+  const add2=got.filter(e=>!have.has(evKey(e))).map(e=>({...e, id:prev.get(evKey(e))||uid()}));
+  events=keep.concat(add2); save(); const nx=add2.find(e=>e.date>=today()); st.cd=nx?nx.date:today(); st.cm=st.cd.slice(0,7); st.xl=null; st.xlm=false; st.tab='cal'; toast('일정 '+add2.length+'건을 넣었습니다'); go('cal');
+}
+function calAct(a){
+  const e=events.find(x=>x.id===st.eid), mv=n=>{ const [y,m]=st.cm.split('-').map(Number); st.cm=ds(new Date(y,m-1+n,1)).slice(0,7); st.cd=st.cm===today().slice(0,7)?today():st.cm+'-01'; render(); };
+  if(a==='cprev') mv(-1); else if(a==='cnext') mv(1); else if(a==='ctoday'){ st.cd=today(); st.cm=st.cd.slice(0,7); render(); } else if(a==='cmore'){ st.cmore=true; render(); }
+  else if(a==='xlopen'){ st.xl=null; st.xlm=false; go('xl'); } else if(a==='xlback'){ if(st.xl&&st.xl.sheets){ st.xl=null; go('xl'); } else { st.xl=null; go('cal'); } } else if(a==='xlmiss'){ st.xlm=true; render(); }
+  else if(a==='xlpaste'){ const v=($('#xl-text')||{}).value||''; if(!v.trim()) toast('표를 먼저 붙여 넣어 주세요'); else try{ startXl(readCsv(v),'붙여 넣은 표'); }catch(x){ toast(x.message); } }
+  else if(a==='xlsave') saveXl();
+  else if(a==='xlclear') modal(`<b>엑셀에서 넣은 일정을 모두 지울까요?</b><p class="small">직접 추가한 일정과 사건대장은 남습니다.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="mclose">취소</button><button class="btn" style="background:var(--red)" data-act="xlclearok">지우기</button></div>`);
+  else if(a==='xlclearok'){ events=events.filter(x=>x.src!=='xl'); save(); closeModal(); toast('지웠습니다'); go('cal'); }
+  else if(a==='evnew'){ st.ed={date:st.cd||today(), time:'', kind:'', src:'me'}; go('evform'); } else if(a==='evcancel'){ st.ed=null; go('cal'); }
+  else if(a==='evedit'&&e){ closeModal(); st.ed={...e}; st.tab='cal'; go('evform'); }
+  else if(a==='evsave'){ const d=st.ed; ['date','time','kind','title','no','court','place','party','memo'].forEach(k=>d[k]=$('#e-'+k).value.trim()); if(!d.date) return toast('날짜를 넣어 주세요'), true; if(!d.kind) d.kind='기일'; if(d.id) events=events.map(x=>x.id===d.id?d:x); else { d.id=uid(); events.push(d); } save(); st.cd=d.date; st.cm=d.date.slice(0,7); toast('저장했습니다'); st.ed=null; go('cal'); }
+  else if(a==='evdel') modal(`<b>이 일정을 삭제할까요?</b><p class="small">되돌릴 수 없습니다.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="mclose">취소</button><button class="btn" style="background:var(--red)" data-act="evdelok">삭제</button></div>`);
+  else if(a==='evdelok'){ events=events.filter(x=>x.id!==st.ed.id); save(); st.ed=null; closeModal(); toast('삭제했습니다'); go('cal'); }
+  else if(a==='evno'&&e) copy(e.no,'사건번호를 복사했습니다');
+  else if((a==='evics'&&e)||a==='icsall'){ const xs=a==='evics'?[e]:events.filter(x=>x.date>=today()).sort(evSort); const ok=download('mymanager-일정-'+today()+'.ics', evIcs(xs), 'text/calendar'); if(ok!==null) toast(ok?'일정 파일을 받았습니다. 열어서 캘린더에 추가하세요':'다운로드가 막혀 있습니다'); }
+  else return false; return true;
+}
+
 /* ---------- 렌더 ---------- */
 function render(){
   if (locked) { $('#view').innerHTML = `<div class="lock"><svg width="64" height="64" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#fff" fill-opacity=".12"/><path d="M40 30v-5a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v5" fill="none" stroke="#fff" stroke-width="4"/><rect x="18" y="30" width="64" height="46" rx="7" fill="#fff"/><circle cx="50" cy="56" r="12" fill="#F5A524"/><path d="M44 56l4 4 8-8" fill="none" stroke="#14213D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="font-size:20px">나의매니저가 잠겨 있습니다</b><form id="lockf" style="display:flex;flex-direction:column;gap:12px;align-items:center"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN" placeholder="PIN"><button class="btn" style="background:#fff;color:var(--navy);width:220px">열기</button></form><span style="font-size:12.5px;color:#C9D3E6;text-align:center;max-width:280px">데이터는 이 PIN으로 암호화되어 있습니다. PIN을 잊으면 백업 없이 되살릴 수 없습니다.</span></div>`; document.querySelector('.tabs').style.display='none'; setTimeout(()=>{ const i=$('#pin'); i&&i.focus(); },50); return; }
   const key = st.view==='home'||st.view==='list'||st.view==='tpl'||st.view==='set' ? st.view : st.view;
   $('#view').innerHTML = `<main>${V[key]()}</main>${st.view==='home'||st.view==='list'?'<button class="fab" data-act="new"><span style="font-size:22px;line-height:1">+</span> 직접 등록</button>':''}`;
   document.querySelectorAll('.tabs button').forEach(b=>{ if(b.dataset.tab===st.tab) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
-  document.querySelector('.tabs').style.display = st.view==='form' ? 'none' : 'grid';
+  document.querySelector('.tabs').style.display = st.view==='form'||st.view==='evform' ? 'none' : 'grid';
   after();
 }
 function readAn(){ const A=st.an, v=id=>{ const e=$('#'+id); return e?e.value:undefined; }; ['text','hint','draft','dl'].forEach(k=>{ const x=v('an-'+k); if(x!==undefined) A[k]=x; }); if(A.text && A.hint==='auto'){ const c=classify(A.text); if(c) setAuto(c,'글'); } }
@@ -983,12 +1211,15 @@ document.addEventListener('click', e=>{
   if(t.dataset.nomaskto){ closeModal(); keys.main=t.dataset.nomaskto; save(); st.an.noMask=true; sendMain(); return; }
   if(t.dataset.pick){ keys.main=t.dataset.pick; save(); render(); return; }
   if(t.dataset.chk){ const A=st.an; A.chkBy=t.dataset.chk; render(); shareTo(A.chkBy, chkPrompt(A.masked, A.res, (A.blurred||[]).length), A.blurred||[]); return; }
-  if(t.dataset.open){ st.id=t.dataset.open; go('detail'); return; }
+  if(t.dataset.cday){ st.cd=t.dataset.cday; render(); return; }
+  if(t.dataset.ev){ evModal(t.dataset.ev); return; }
+  if(t.dataset.open){ closeModal(); st.id=t.dataset.open; go('detail'); return; }
   if(t.dataset.f){ st.f=t.dataset.f; render(); return; }
   if(t.dataset.cat){ st.cat=t.dataset.cat; render(); return; }
   if(t.dataset.plus){ readForm(); st.draft.manual=add(today(),+t.dataset.plus); render(); return; }
   if(t.dataset.tpl!==undefined){ const x=TPL[+t.dataset.tpl]; modal(`<div class="row"><b>${x[0]}</b><button class="ib" data-act="mclose" aria-label="닫기">✕</button></div><pre class="tpl">${esc(x[2])}</pre><button class="btn" data-act="copytpl" data-i="${t.dataset.tpl}" style="margin-top:10px">복사</button>`); return; }
   const a = t.dataset.act; const c = cases.find(x=>x.id===st.id);
+  if(a && calAct(a)) return;
   if(a==='new'){ st.draft=newDraft(); go('form'); }
   else if(a==='attsave'){ const id=st.an.attachTo; Promise.all(st.an.imgs.map(o=>saveAttach(id, blurredData(o), '추가 사진 (가림 처리)'))).then(()=>{ st.an=AN0(); st.id=id; st.tab='list'; toast('사진을 저장했습니다'); go('detail'); }); }
   else if(a==='toan'){ st.tab='ai'; go('an'); }
@@ -1033,8 +1264,8 @@ document.addEventListener('click', e=>{
   else if(a==='copyno'&&c) copy(c.no,'사건번호를 복사했습니다');
   else if(a==='mclose') closeModal();
   else if(a==='copytpl'){ copy(TPL[+t.dataset.i][2],'서식을 복사했습니다'); }
-  else if(a==='export'){ const ok=download('mymanager-backup-'+today()+'.json', ls.get(EKEY)?JSON.stringify({app:'mymanager',v:1,enc:JSON.parse(ls.get(EKEY))}):JSON.stringify({app:'mymanager',v:1,cases},null,1),'application/json'); if(ok!==null) toast(ok?'백업 파일을 받았습니다':'다운로드가 막혀 있습니다. 내용 복사를 쓰세요'); }
-  else if(a==='copyjson') copy(ls.get(EKEY)?JSON.stringify({app:'mymanager',v:1,enc:JSON.parse(ls.get(EKEY))}):JSON.stringify({app:'mymanager',v:1,cases}),'백업 내용을 복사했습니다');
+  else if(a==='export'){ const ok=download('mymanager-backup-'+today()+'.json', ls.get(EKEY)?JSON.stringify({app:'mymanager',v:1,enc:JSON.parse(ls.get(EKEY))}):JSON.stringify({app:'mymanager',v:1,cases,events},null,1),'application/json'); if(ok!==null) toast(ok?'백업 파일을 받았습니다':'다운로드가 막혀 있습니다. 내용 복사를 쓰세요'); }
+  else if(a==='copyjson') copy(ls.get(EKEY)?JSON.stringify({app:'mymanager',v:1,enc:JSON.parse(ls.get(EKEY))}):JSON.stringify({app:'mymanager',v:1,cases,events}),'백업 내용을 복사했습니다');
   else if(a==='lockon') modal(`<b>PIN 잠금 켜기</b><p class="small">숫자 4~8자리. 데이터가 이 PIN으로 암호화됩니다. PIN을 잊으면 되살릴 수 없으니 먼저 백업을 받아 두세요.</p><form id="pinf"><input id="pin1" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="새 PIN" aria-label="새 PIN" style="width:100%;min-height:48px;font-size:20px;border:1px solid #C5CBD6;border-radius:10px;text-align:center"><input id="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="한 번 더" aria-label="PIN 확인" style="width:100%;min-height:48px;font-size:20px;border:1px solid #C5CBD6;border-radius:10px;text-align:center;margin-top:8px"><button class="btn" style="margin-top:10px">켜기</button></form><button class="btn ghost" data-act="mclose" style="margin-top:8px">취소</button>`);
   else if(a==='lockoff') modal(`<b>잠금을 끌까요?</b><p class="small">데이터가 암호화 없이 저장됩니다.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="mclose">취소</button><button class="btn" data-act="lockoffok">끄기</button></div>`);
   else if(a==='lockoffok'){ disableLock().then(()=>{ closeModal(); toast('잠금을 껐습니다'); render(); }); }
@@ -1050,7 +1281,7 @@ document.addEventListener('click', e=>{
   else if(a==='insthide'){ prefs.installHide=true; savePrefs(); render(); }
   else if(a==='openext'){ if(isAndroid) location.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end'; else location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href); }
   else if(a==='wipe') modal(`<b>모든 사건을 지울까요?</b><p class="small">백업이 없으면 되돌릴 수 없습니다.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="mclose">취소</button><button class="btn" style="background:var(--red)" data-act="wipeok">모두 지우기</button></div>`);
-  else if(a==='wipeok'){ IDB.clear().catch(()=>{}); cases=[]; ls.del(EKEY); ls.del(KEY); key=null; salt=null; closeModal(); toast('모두 지웠습니다'); render(); }
+  else if(a==='wipeok'){ IDB.clear().catch(()=>{}); cases=[]; events=[]; ls.del(EKEY); ls.del(KEY); key=null; salt=null; closeModal(); toast('모두 지웠습니다'); render(); }
   else if(a==='sample'){
     const t0=today();
     const mk=(rule,start,o)=>{ const r=R(rule), k=r.n?calc(r,start):null; return {id:uid(),rule,start,manual:'',cat:r.cat,pre:r.must?[14,7,3,1,0]:[3,1,0],done:false,created:t0,rec:k?k.rec:'',exp:k?k.exp:'',court:'',party:'',memo:'',...o}; };
@@ -1065,6 +1296,10 @@ document.addEventListener('change', e=>{
   const t=e.target;
   if(t.id==='an-cam'||t.id==='an-cam2'||t.id==='an-file'){ readAn(); const fs=[...t.files]; addFiles(fs).catch(()=>toast('파일을 읽지 못했습니다. 사진(JPG·PNG)이나 PDF인지 확인하세요')); return; }
   if(t.id==='att-add' && t.files[0]){ fileToImg(t.files[0]).then(o=>{ st.an=AN0(); st.an.imgs=[o]; st.an.step='blur'; st.an.attachTo=st.id; toast('가릴 곳을 표시한 뒤 저장하세요'); st.tab='ai'; go('an'); }); return; }
+  if(t.id==='xl-file' && t.files[0]){ busyOn('엑셀 읽는 중', t.files[0].name); loadXl(t.files[0]).catch(x=>{ st.xl={err:/[가-힣]/.test(x.message||'')?x.message:'파일을 읽지 못했습니다. 표를 복사해 아래 칸에 붙여 넣어 주세요'}; render(); }).finally(busyOff); return; }
+  if(t.dataset.xc){ const [i,j]=t.dataset.xc.split(',').map(Number), s=st.xl.sheets[i]; s.cols[j].role=t.value; const y=scrollY; render(); const d=$('main details'); if(d) d.open=true; window.scrollTo(0,y); return; }
+  if(t.dataset.xs!==undefined){ st.xl.sheets[+t.dataset.xs].on=t.checked; const y=scrollY; render(); const d=$('main details'); if(d) d.open=true; window.scrollTo(0,y); return; }
+  if(t.name==='xlmode'){ st.xl.mode=t.value; return; }
   if(t.id==='an-hint'){ st.an.hint=t.value; st.an.autoSet=false; st.an.autoNote=t.value==='auto'?'':'직접 고른 서류 종류: '+R(t.value).name; return; }
   if(t.id==='an-served'){ st.an.res.servedDate=t.value; render(); return; }
   if(t.id==='an-dl'){ st.an.dl=t.value; render(); return; }
@@ -1075,23 +1310,24 @@ document.addEventListener('change', e=>{
   else if(t.id==='p-cal'){ prefs.calPrivate=t.checked; savePrefs(); }
   else if(t.id==='p-mask'){ prefs.maskList=t.checked; savePrefs(); }
   else if(t.id==='lockafter'){ prefs.lockAfter=+t.value; savePrefs(); }
-  else if(t.id==='imp' && t.files[0]){ t.files[0].text().then(async x=>{ try{ const j=JSON.parse(x); if(j.enc){ { modal(`<b>암호화된 백업입니다</b><p class="small">백업할 때의 PIN을 넣어 주세요.</p><form id="impf"><input id="imppin" type="password" inputmode="numeric" autocomplete="off" style="width:100%;min-height:48px;font-size:20px;border:1px solid #C5CBD6;border-radius:10px;text-align:center"><button class="btn" style="margin-top:10px">불러오기</button></form>`); prompt2.box=j.enc; return; } } if(!Array.isArray(j.cases)) throw 0; const ids=new Set(cases.map(c=>c.id)); const add2=j.cases.filter(c=>c&&c.id&&!ids.has(c.id)); cases=cases.concat(add2); save(); toast(add2.length+'건을 불러왔습니다'); render(); }catch(err){ toast('나의매니저 백업 파일이 아닙니다'); } }); }
+  else if(t.id==='imp' && t.files[0]){ t.files[0].text().then(async x=>{ try{ const j=JSON.parse(x); if(j.enc){ { modal(`<b>암호화된 백업입니다</b><p class="small">백업할 때의 PIN을 넣어 주세요.</p><form id="impf"><input id="imppin" type="password" inputmode="numeric" autocomplete="off" style="width:100%;min-height:48px;font-size:20px;border:1px solid #C5CBD6;border-radius:10px;text-align:center"><button class="btn" style="margin-top:10px">불러오기</button></form>`); prompt2.box=j.enc; return; } } if(!Array.isArray(j.cases)) throw 0; mergeBackup(j); render(); }catch(err){ toast('나의매니저 백업 파일이 아닙니다'); } }); }
 });
 document.addEventListener('input', e=>{ if(e.target.id==='an-text'){ st.an.text=e.target.value; return; } if(e.target.id==='an-draft'){ st.an.draft=e.target.value; return; } if(e.target.id==='q'){ st.q=e.target.value; const pos=e.target.selectionStart; render(); const q=$('#q'); q.focus(); q.setSelectionRange(pos,pos); } });
 const prompt2 = {};
+function mergeBackup(j){ const mg=(a,b)=>{ const ids=new Set(a.map(x=>x.id)); return (b||[]).filter(x=>x&&x.id&&!ids.has(x.id)); }; const c=mg(cases,j.cases), ek=new Set(events.map(evKey)), v=mg(events,j.events).filter(e=>!ek.has(evKey(e))); cases=cases.concat(c); events=events.concat(v); save(); toast('사건 '+c.length+'건, 일정 '+v.length+'건을 불러왔습니다'); }
 document.addEventListener('submit', async e=>{
   e.preventDefault(); const f=e.target;
   if(f.id==='lockf') unlock($('#pin').value);
   else if(f.id==='pinf'){ const a=$('#pin1').value, b=$('#pin2').value; if(!/^\d{4,8}$/.test(a)) return toast('숫자 4~8자리로 정해 주세요'); if(a!==b) return toast('두 PIN이 다릅니다'); await enableLock(a); closeModal(); toast('잠금을 켰습니다. 데이터가 암호화됐습니다'); render(); }
-  else if(f.id==='impf'){ try{ const got=await unseal(prompt2.box, await derive($('#imppin').value, ub(prompt2.box.salt))); const ids=new Set(cases.map(c=>c.id)); const n=got.filter(c=>c&&c.id&&!ids.has(c.id)); cases=cases.concat(n); save(); closeModal(); toast(n.length+'건을 불러왔습니다'); render(); }catch(er){ toast('PIN이 맞지 않습니다'); } }
+  else if(f.id==='impf'){ try{ const got=await unseal(prompt2.box, await derive($('#imppin').value, ub(prompt2.box.salt))); closeModal(); mergeBackup(Array.isArray(got)?{cases:got}:got); render(); }catch(er){ toast('PIN이 맞지 않습니다'); } }
 });
 $('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
 
 if('serviceWorker' in navigator && location.protocol==='https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.includes('claudeusercontent')) { navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{ document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') reg.update().catch(()=>{}); }); }).catch(()=>{});
-  let reloaded=false; const hadCtl=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtl && !reloaded && !st.an.imgs.length){ reloaded=true; location.reload(); } }); }
+  let reloaded=false; const hadCtl=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtl && !reloaded && !st.an.imgs.length && !st.xl && !st.ed){ reloaded=true; location.reload(); } }); }
 render();
 setTimeout(autoInstall, 700);
-window.__mm = {calc, R, HOL, off, st, get cases(){return cases;}};
+window.__mm = {parseDates, parseTime, evIcs, get events(){return events;}, calc, R, HOL, off, st, get cases(){return cases;}};
 }
 </script>
 </body>
