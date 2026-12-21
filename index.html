@@ -295,9 +295,9 @@ const V = {
       <div style="padding:16px 12px 0"><button class="btn" data-act="ansend">가린 상태로 ${AIS[keys.main].n}에 보내기</button></div>`}`;
     if (A.step==='send'){ const ai=AIS[A.ai||keys.main]; return `<div class="bar"><button class="ib" data-act="anback" aria-label="뒤로">${back}</button><h2>${ai.n}에서 분석</h2></div>
       ${A.err?`<div class="banner"><b>결과를 읽지 못했습니다</b> · ${esc(A.err)}</div>`:''}
-      ${(A.rawPdfs||[]).length?`<div class="card" style="border:2px solid #F5A524"><h3>1. PDF 파일 보내기 → 요청문 붙여넣기</h3><ol class="small" style="margin:4px 0 0;padding-left:18px;line-height:1.8;color:var(--ink)"><li>공유 목록에서 <b>${ai.n}</b>를 고르면 PDF 파일만 넘어갑니다.</li><li>${ai.n} 입력칸을 <b>길게 눌러 붙여넣기</b> → 요청문이 들어갑니다(이미 복사해 두었습니다).</li><li>PDF가 첨부된 것을 확인하고 보내세요.</li></ol>
-        <div class="small" style="margin-top:8px;background:#FFF6E5;border-radius:8px;padding:8px 10px;color:#5A4210">PDF가 안 붙으면: ${ai.n} 앱 입력칸 왼쪽 <b>+</b> → <b>파일</b> → <b>${esc(A.rawPdfs.map(f=>f.name).join(', '))}</b>를 직접 고르세요.</div>
-        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px"><button class="btn" data-act="reshare">PDF 다시 보내기</button><button class="btn ghost" data-act="copyprompt">요청문 다시 복사</button></div></div>`:''}
+      ${(A.rawPdfs||[]).length?`<div class="card" style="border:2px solid #F5A524"><h3>1. ${ai.n}에서 PDF 첨부하기</h3><div class="small" style="margin-bottom:6px">PDF 파일은 공유로 넘어가지 않는 경우가 많아, ${ai.n} 앱에서 직접 첨부합니다. 요청문은 복사해 두었습니다.</div>
+        <ol class="small" style="margin:4px 0 0;padding-left:18px;line-height:1.9;color:var(--ink)"><li>아래 <b>[${ai.n} 열기]</b>를 누릅니다. 안 열리면 홈 화면에서 ${ai.n} 앱을 직접 여세요.</li><li>새 대화 입력칸 왼쪽 <b>+</b> → <b>파일</b>(또는 문서) → <b>${esc(A.rawPdfs.map(f=>f.name).join(', '))}</b>를 고릅니다. 보통 '다운로드'나 '최근 파일'에 있습니다.</li><li>입력칸을 <b>길게 눌러 붙여넣기</b> → 보내기.</li></ol>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px"><button class="btn" data-act="reshare">${ai.n} 열기</button><button class="btn ghost" data-act="copyprompt">요청문 다시 복사</button></div></div>`:''}
       <div class="card" ${(A.rawPdfs||[]).length?'style="display:none"':''}><h3>1. ${ai.n} 앱에 보내기</h3><ol class="small" style="margin:4px 0 0;padding-left:18px;line-height:1.7"><li>아래 버튼을 누르고 공유 목록에서 <b>${ai.n}</b>를 고르세요.</li><li>${ai.n}에서 가린 사진과 요청문이 들어갔는지 보고 보내세요. 요청문이 빠졌으면 입력칸을 길게 눌러 <b>붙여넣기</b> 하세요(이미 복사해 두었습니다).</li><li>${ai.tip}</li></ol>
         <button class="btn" data-act="reshare" style="margin-top:10px">${ai.n}에 다시 보내기</button>
         ${A.imgs.length?`<button class="btn ghost" data-act="savemasked" style="margin-top:8px">공유가 안 되면 · 가린 사진 보기</button>`:''}</div>
@@ -582,6 +582,7 @@ async function addFiles(fs){
 function pdfAsk(){ const r=st.an.pend; modal(`<b>스캔 PDF ${r.pages}쪽 · 어떻게 보낼까요?</b><p class="small" style="line-height:1.6">AI 앱은 사진을 한 번에 ${MAXIMG}장 안팎까지 받습니다. 소장이면 앞쪽(당사자·청구취지·청구원인)과 결론 쪽이 핵심입니다.</p>
   <label class="field">보낼 쪽 고르기 (최대 ${MAXIMG}쪽)<input id="pdf-range" inputmode="text" autocomplete="off" value="1-${MAXIMG}" placeholder="예: 1-5, 12, 30-32"></label>
   <button class="btn" data-act="pdfpick" style="margin-top:8px">고른 쪽만 사진으로 올리기 (가리기 가능)</button>
+  <div class="small" style="margin-top:10px;background:#FFF6E5;border:1px solid #F5D9A6;border-radius:8px;padding:8px 10px;color:#5A4210;line-height:1.6">📌 <b>PDF 파일 그대로 보내면</b> 공유로는 파일이 넘어가지 않습니다. AI 앱에서 <b>+ → 파일</b>로 이 PDF를 직접 불러오고, 복사된 요청문을 붙여 넣어야 합니다.</div>
   <button class="btn ghost" data-act="pdfraw" style="margin-top:8px">PDF 파일 그대로 보내기 · 가리기 없음</button>
   <button class="btn ghost" data-act="pdfcancel" style="margin-top:8px">취소</button>`); }
 function loadTess(){ return new Promise((res,rej)=>{ if(window.Tesseract) return res(); const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; s.onload=()=>res(); s.onerror=rej; document.head.appendChild(s); }); }
@@ -634,12 +635,25 @@ function mainPrompt(text, hint, n, raw, np){
 function chkPrompt(text, res, n){ return '[나의매니저] '+CHK_SYS+'\n\n'+(n?'첨부한 서류 사진 '+n+'장(개인정보 가림)을 보세요.\n':'')+(text?'서류 내용:\n'+text+'\n\n':'')+'검증할 분석 결과:\n'+JSON.stringify(res); }
 const AN0 = () => ({imgs:[], text:'', hint:'auto', step:'cap', res:null, chk:null, err:null, peek:false, prog:0, dl:'', draft:''});
 st.an = AN0();
+function openWithPrompt(){
+  const A=st.an, n=AIS[A.ai].n, names=A.rawPdfs.map(f=>f.name).join(', ');
+  modal(`<b style="font-size:16px">📌 PDF는 ${n}에서 직접 불러와야 합니다</b>
+    <p class="small" style="line-height:1.6;margin:6px 0 0">20쪽이 넘는 PDF 파일은 공유로 넘어가지 않습니다. 아래 순서대로 해 주세요.</p>
+    <ol style="margin:10px 0 0;padding-left:20px;font-size:14px;line-height:1.9"><li><b>[확인 · ${n} 열기]</b>를 누릅니다 (요청문이 복사됩니다).</li><li>${n} 새 대화 입력칸 왼쪽 <b>+ → 파일</b> → <b>${esc(names)}</b> 선택 <span class="small">(보통 다운로드·최근 파일)</span></li><li>입력칸을 <b>길게 눌러 붙여넣기</b> → 보내기</li><li>받은 답을 복사해 나의매니저 <b>[받은 답 붙여넣기]</b>에 넣기</li></ol>
+    <button class="btn" data-act="rawgo" style="margin-top:12px">확인 · ${n} 열기</button><button class="btn ghost" data-act="mclose" style="margin-top:8px">닫기</button>`);
+}
+async function rawGo(){
+  const A=st.an, t=mainPrompt(A.masked, A.hint, (A.blurred||[]).length, A.noMask, A.rawPdfs.length);
+  try{ await navigator.clipboard.writeText(t); toast('요청문을 복사했습니다 · '+AIS[A.ai].n+'를 엽니다'); }catch(e){ toast('요청문 복사가 안 됐습니다 · [요청문 다시 복사]를 눌러 주세요'); }
+  closeModal(); setTimeout(()=>window.open(AIS[A.ai].url,'_blank','noopener'),400);
+}
 async function sendMain(){
   const A=st.an; A.ai=keys.main; A.err=null; A.chk=null; A.chkBy=null;
   A.blurred = A.imgs.map(o=>A.noMask?o.src:blurredData(o)); A.masked = A.text?(A.noMask?A.text:maskText(A.text)):'';
   A.rawPdfs = A.noMask ? (A.pdfs||[]).filter(x=>!x.text).map(x=>x.file) : [];
   A.step='send'; render(); window.scrollTo(0,0);
-  await shareTo(A.ai, mainPrompt(A.masked, A.hint, A.blurred.length, A.noMask, A.rawPdfs.length), [...A.rawPdfs, ...A.blurred], A.rawPdfs.length>0);
+  if(A.rawPdfs.length) return openWithPrompt(); 
+  await shareTo(A.ai, mainPrompt(A.masked, A.hint, A.blurred.length, A.noMask, A.rawPdfs.length), A.blurred);
 }
 function loadPaste(){
   const A=st.an; A.paste=($('#an-paste')||{}).value||'';
@@ -832,7 +846,7 @@ function installCard(){
 
 /* ---------- 앱 주소 · 설치 안내 · 사용법 ---------- */
 const APP_URL = 'https://choichangyoel-lab.github.io/mymanager/';
-const APP_VER = '15';
+const APP_VER = '17';
 const HELP = [
  ['처음 시작하기', `<ol><li>설치 안내가 뜨면 <b>앱 설치</b>(안드로이드) 또는 <b>공유 → 홈 화면에 추가</b>(아이폰)를 누릅니다.</li><li>설정 → 보안에서 <b>앱 잠금(PIN)</b>을 켭니다. 켜면 사건·사진이 암호화됩니다.</li><li>휴대폰에 Claude·ChatGPT·Gemini 앱 중 쓰는 앱을 설치하고 로그인해 둡니다.</li></ol>`],
  ['홈 — 4대 업무', `<p>미수채권 회수 · 고객 민원 · 압류·집행 서류 · 계약·자문·소송 카드를 누르면 그 업무의 사건만 모아 봅니다. 아래에는 기한이 가까운 순서로 할 일이 나옵니다.</p>`],
@@ -991,8 +1005,9 @@ document.addEventListener('click', e=>{
   else if(a==='pdfcancel'){ st.an.pend=null; closeModal(); }
   else if(a==='ansend'){ st.an.noMask=false; if((st.an.pdfs||[]).some(x=>!x.text)) toast('원본으로 올린 PDF는 가린 전송에서 빠집니다'); sendMain(); }
   else if(a==='nomask'){ readAn(); if(!st.an.imgs.length && !st.an.text && !(st.an.pdfs||[]).length) return toast('사진이나 글을 먼저 올려 주세요'); modal(`<b>가리지 않고 보낼까요?</b><p class="small" style="line-height:1.6">사진과 글이 <b>원본 그대로</b> AI 앱으로 갑니다. 이름·주민번호·계좌·주소가 있으면 AI 앱의 대화 기록에 남을 수 있습니다. 개인정보가 없는 서류에만 쓰세요.</p><div class="small" style="margin:4px 0 6px">보낼 AI 앱</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${AIS_ID.map(k=>`<button class="btn ${keys.main===k?'':'ghost'}" data-nomaskto="${k}">${AIS[k].n}</button>`).join('')}</div><button class="btn ghost" data-act="mclose" style="margin-top:8px">취소 · 가리고 보내기</button>`); }
-  else if(a==='reshare'){ const A=st.an; shareTo(A.ai||keys.main, mainPrompt(A.masked, A.hint, (A.blurred||[]).length, A.noMask, (A.rawPdfs||[]).length), [...(A.rawPdfs||[]), ...(A.blurred||[])], (A.rawPdfs||[]).length>0); }
+  else if(a==='reshare'){ const A=st.an; if((A.rawPdfs||[]).length) return openWithPrompt(); shareTo(A.ai||keys.main, mainPrompt(A.masked, A.hint, (A.blurred||[]).length, A.noMask, (A.rawPdfs||[]).length), [...(A.rawPdfs||[]), ...(A.blurred||[])], (A.rawPdfs||[]).length>0); }
   else if(a==='anpaste'){ loadPaste(); }
+  else if(a==='rawgo'){ rawGo(); }
   else if(a==='copyprompt'){ const A=st.an; copy(mainPrompt(A.masked, A.hint, (A.blurred||[]).length, A.noMask, (A.rawPdfs||[]).length),'요청문을 복사했습니다 · '+AIS[A.ai||keys.main].n+' 입력칸에 붙여 넣으세요'); }
   else if(a==='savemasked'){ modal(`<div class="row"><b>가린 사진</b><button class="ib" data-act="mclose" aria-label="닫기">✕</button></div><p class="small">사진을 길게 눌러 복사하거나 저장한 뒤 AI 앱에 첨부하세요. 저장하면 갤러리에 남으니 분석 뒤 지워 주세요.</p>${(st.an.blurred||[]).map((d,i)=>`<img src="${d}" alt="가린 사진 ${i+1}" style="width:100%;border-radius:8px;margin-top:8px">`).join('')}`); }
   else if(a==='chkpaste'){ const A=st.an; try{ const x=parseJSON(($('#an-chkpaste')||{}).value||''); if(typeof x.agree!=='boolean') throw new Error('검토 결과 형식이 아닙니다'); A.chk={...x, by:A.chkBy}; A.chkBy=null; toast('교차 검토를 반영했습니다'); render(); }catch(e){ toast(e.message+' · 답 전체를 붙여 넣으세요'); } }
