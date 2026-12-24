@@ -324,9 +324,9 @@ const V = {
       ${A.imgs.length?`<div style="padding:10px 12px 0"><button class="btn ghost" data-act="peek">${A.peek?'다시 가리기':'잠깐 원본 보기'}</button></div>`:''}
       ${A.text?`<div class="card"><h3>AI가 받는 글</h3><pre class="tpl">${esc(maskText(A.text))}</pre><div class="small" style="margin-top:6px">이름은 [인물1]처럼 바뀌어 전달됩니다.</div></div>`:''}
       ${A.attachTo?`<div style="padding:16px 12px 0"><button class="btn" data-act="attsave">가린 사진을 사건에 저장</button></div>`:`<div class="card"><h3>어느 AI 앱으로 분석할까요?</h3>${aiPick('main')}<div class="small" style="margin-top:6px">쓰고 계신 구독(또는 무료)으로 분석합니다. API 요금은 없습니다.</div></div>
-      <div style="padding:16px 12px 0"><button class="btn" data-act="ansend">가린 상태로 ${AIS[keys.main].n}에 보내기</button></div>`}`;
+      <div style="padding:16px 12px 0"><button class="btn" data-act="ansend">${useApi()?'가린 상태로 Claude API 분석':'가린 상태로 '+AIS[keys.main].n+'에 보내기'}</button></div>`}`;
     if (A.step==='send'){ const ai=AIS[A.ai||keys.main]; return `<div class="bar"><button class="ib" data-act="anback" aria-label="뒤로">${back}</button><h2>${ai.n}에서 분석</h2></div>
-      ${A.err?`<div class="banner"><b>결과를 읽지 못했습니다</b> · ${esc(A.err)}</div>`:''}
+      ${A.err?`<div class="banner"><b>${useApi()?'API 분석이 안 됐습니다':'결과를 읽지 못했습니다'}</b> · ${esc(A.err)}${useApi()?'<button class="btn ghost" data-act="apifallback" style="margin-top:8px">AI 앱으로 보내기</button><button class="btn" data-act="ansend" style="margin-top:8px">API로 다시 시도</button>':''}</div>`:''}
       ${(A.rawPdfs||[]).length?`<div class="card" style="border:2px solid #F5A524"><h3>1. ${ai.n}에서 PDF 첨부하기</h3><div class="small" style="margin-bottom:6px">PDF 파일은 공유로 넘어가지 않는 경우가 많아, ${ai.n} 앱에서 직접 첨부합니다. 요청문은 복사해 두었습니다.</div>
         <ol class="small" style="margin:4px 0 0;padding-left:18px;line-height:1.9;color:var(--ink)"><li>아래 <b>[${ai.n} 열기]</b>를 누릅니다. 안 열리면 홈 화면에서 ${ai.n} 앱을 직접 여세요.</li><li>새 대화 입력칸 왼쪽 <b>+</b> → <b>파일</b>(또는 문서) → <b>${esc(A.rawPdfs.map(f=>f.name).join(', '))}</b>를 고릅니다. 보통 '다운로드'나 '최근 파일'에 있습니다.</li><li>입력칸을 <b>길게 눌러 붙여넣기</b> → 보내기.</li></ol>
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px"><button class="btn" data-act="reshare">${ai.n} 열기</button><button class="btn ghost" data-act="copyprompt">요청문 다시 복사</button></div></div>`:''}
@@ -466,12 +466,12 @@ const V = {
       ${standalone()?'<div class="small" style="margin-top:6px">이미 앱으로 설치되어 있습니다.</div>':'<button class="btn" data-act="instsheet" style="margin-top:8px">이 휴대폰에 앱 설치</button>'}
       <div class="small" style="margin-top:6px">이 주소를 휴대폰에서 열면 설치 안내가 바로 뜹니다. 받은 사람의 기록은 그 사람 휴대폰에만 따로 저장됩니다.</div></div>
     <div class="card help"><div class="row"><h3 style="margin:0">사용법 · 기능 안내</h3><button class="chip" data-act="tour">화면 안내 다시 보기</button></div>${HELP.map(([h,b],i)=>`<details ${i===0?'open':''}><summary>${h}</summary>${b}</details>`).join('')}</div>
-    <div class="card"><h3>AI 분석 <span class="small" style="font-weight:400">· 쓰고 계신 AI 앱 구독으로 분석</span></h3>
-      <div class="small" style="margin:2px 0 8px">기본으로 보낼 AI 앱</div>${aiPick('main')}
+    <div class="card"><h3>AI 분석</h3>${apiCard()}
+      <div class="small" style="margin:14px 0 8px">${keys.mode==='api'?'API가 안 될 때 보낼 AI 앱':'기본으로 보낼 AI 앱'}</div>${aiPick('main')}
       <label class="chk" style="margin-top:10px"><input type="checkbox" id="k-cross" ${keys.cross?'checked':''}>결과를 다른 AI로 교차 검토하기</label>
       <label class="chk"><input type="checkbox" id="k-usePast" ${keys.usePast?'checked':''}>비슷한 과거 사례를 찾아 함께 보여 주기</label>
       <label class="field">항상 가릴 이름·회사명 <span class="small" style="font-weight:400">(쉼표로 구분 · 사건의 상대방 이름은 자동 포함)</span><textarea id="k-maskWords" rows="2" autocomplete="off" placeholder="예: 홍길동, ○○상사">${esc(keys.maskWords)}</textarea></label>
-      <div class="small" style="margin-top:8px;line-height:1.6">API 키는 필요 없습니다. 휴대폰에 Claude·ChatGPT·Gemini 앱을 설치하고 로그인해 두세요. 앱에는 가린 사진과 가린 글만 공유됩니다. AI 앱 쪽에 대화 기록을 남기지 않으려면 각 앱의 임시 채팅을 쓰세요.</div></div>
+      <div class="small" style="margin-top:8px;line-height:1.6">${keys.mode==='api'?'API가 안 될 때는 아래 방식으로 AI 앱에 보냅니다. ':''}API 키 없이 쓰려면: 휴대폰에 Claude·ChatGPT·Gemini 앱을 설치하고 로그인해 두세요. 앱에는 가린 사진과 가린 글만 공유됩니다. AI 앱 쪽에 대화 기록을 남기지 않으려면 각 앱의 임시 채팅을 쓰세요.</div></div>
     <div class="card"><h3>보안</h3>
       <div class="row" style="min-height:44px"><span>앱 잠금 (PIN·암호화)</span>${ls.get(EKEY)?'<span class="pill grn">켜짐</span>':'<span class="pill gry">꺼짐</span>'}</div>
       ${ls.get(EKEY)?`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px"><button class="btn ghost" data-act="locknow">지금 잠그기</button><button class="btn ghost" data-act="lockoff">잠금 끄기</button></div>
@@ -694,11 +694,12 @@ async function sendMain(){
   A.blurred = A.imgs.map(o=>A.noMask?o.src:blurredData(o)); A.masked = A.text?(A.noMask?A.text:maskText(A.text)):'';
   A.rawPdfs = A.noMask ? (A.pdfs||[]).filter(x=>!x.text).map(x=>x.file) : [];
   A.step='send'; render(); window.scrollTo(0,0);
+  if(useApi()) return apiAnalyze();
   if(A.rawPdfs.length) return openWithPrompt(); 
   await shareTo(A.ai, mainPrompt(A.masked, A.hint, A.blurred.length, A.noMask, A.rawPdfs.length), A.blurred);
 }
-function loadPaste(){
-  const A=st.an; A.paste=($('#an-paste')||{}).value||'';
+function loadPaste(v){
+  const A=st.an; A.paste=typeof v==='string'?v:(($('#an-paste')||{}).value||'');
   try{ const x=parseJSON(A.paste); if(!x.docType && !x.summary) throw new Error('분석 결과 형식이 아닙니다');
     if(!RULES.some(r=>r.id===x.docType)) x.docType='ot';
     A.res=x; if(A.hint && A.hint!=='auto') A.res.docType=A.hint;
@@ -752,6 +753,7 @@ async function redraft(){
   if(!sims.length) return toast('참고할 과거 사례가 없습니다');
   const past = sims.map(({c},i)=>`[과거 사례 ${i+1}] ${maskText(c.title)}\n처리 결과: ${maskText(c.outcome||'(기록 없음)')}\n당시 초안:\n${maskText(c.draft||'(없음)')}`).join('\n\n');
   const prompt = `[나의매니저] 아래 과거 처리 사례를 참고해 새 서류의 초안을 다시 작성해 주세요. 개인정보는 가려져 있으니 추측하지 마세요. 과거 사례의 표현과 처리 방침을 따르되 새 서류의 사실관계에 맞게 고칩니다. 판례 번호는 지어내지 마세요. 초안 본문만 출력하고, 모르는 값은 ○○로 둡니다.\n\n새 서류 분석:\n${JSON.stringify({docName:x.docName, summary:x.summary, facts:x.facts, recommendation:x.recommendation, draftTitle:x.draftTitle})}\n\n현재 초안:\n${maskText(A.draft)}\n\n${past}\n\n위 과거 사례를 참고해 '${x.draftTitle||'초안'}'을 다시 써 주세요.`;
+  if(useApi()){ busyOn('과거 사례로 초안 다시 쓰는 중',''); try{ const t=await apiCall(prompt,[],[],6000); busyOff(); A.draft=t.trim(); A.redrafted=true; toast('과거 사례를 반영한 초안으로 바꿨습니다'); render(); }catch(e){ busyOff(); toast(e.message); } return; }
   const ai=A.ai||keys.main;
   modal(`<b>${AIS[ai].n}에서 초안 다시 쓰기</b><p class="small">요청문을 ${AIS[ai].n}에 보냈습니다(복사도 해 두었습니다). 받은 초안을 아래에 붙여 넣으세요.</p><textarea id="rd-paste" rows="7" autocomplete="off" style="width:100%"></textarea><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px"><button class="btn ghost" data-act="mclose">취소</button><button class="btn" data-act="rdpaste">초안 바꾸기</button></div>`);
   await shareTo(ai, prompt, []);
@@ -1026,11 +1028,12 @@ function installCard(){
 
 /* ---------- 앱 주소 · 설치 안내 · 사용법 ---------- */
 const APP_URL = 'https://choichangyoel-lab.github.io/mymanager/';
-const APP_VER = '22';
+const APP_VER = '23';
 const HELP = [
  ['처음 시작하기', `<ol><li>설치 안내가 뜨면 <b>앱 설치</b>(안드로이드) 또는 <b>공유 → 홈 화면에 추가</b>(아이폰)를 누릅니다.</li><li>설정 → 보안에서 <b>앱 잠금(PIN)</b>을 켭니다. 켜면 사건·사진이 암호화됩니다.</li><li>휴대폰에 Claude·ChatGPT·Gemini 앱 중 쓰는 앱을 설치하고 로그인해 둡니다.</li></ol>`],
  ['홈 — 업무별 카드', `<p>업무를 다섯 묶음으로 보여 줍니다.</p><ul><li><b>집행·채권</b>: 압류·집행 서류, 미수채권, 직원 구상금, 사고 대지급금</li><li><b>소송·계약</b>: 소송·분쟁, 계약 검토·자문, 대외 문서·외부 자문</li><li><b>고객 권리·민원</b>: 민원·분쟁조정, 고객의 소리, 수사기관·법원 자료 요청, 상속·후견·휴면계좌, 보이스피싱·명의도용</li><li><b>규제·회사·리스크</b>: 금감원 검사·제재, 회사 법무, 신상품·영업 검토, 금융사고·보험·개인정보 사고, 인사·노무</li><li><b>지식관리</b></li></ul><p>카드를 누르면 그 업무의 사건과 처리 단계가 나옵니다. 숫자는 진행 중인 건수, 색 표시는 가장 급한 기한입니다.</p>`],
  ['분석 — 서류 사진을 AI로 읽기', `<ol><li>가운데 <b>분석</b>에서 촬영하거나 사진·파일을 올립니다. 글은 붙여넣기도 됩니다.</li><li><b>개인정보 가리기</b>: 자동 찾기를 누르거나 손가락으로 네모를 그려 가립니다. 휴대폰 안에서만 처리합니다.</li><li><b>AI 앱에 보내기</b>: 공유 목록에서 Claude(또는 ChatGPT·Gemini)를 고르고 보냅니다. 쓰는 구독으로 분석되고 API 요금은 없습니다.</li><li>AI의 답을 전체 복사해 <b>받은 답 붙여넣기</b>에 넣으면 요약·기한·할 일·초안이 나옵니다.</li><li>필요하면 <b>교차 검토</b>로 다른 AI에게 한 번 더 확인합니다.</li></ol>`],
+ ['API로 바로 분석', `<ol><li>platform.claude.com에 가입하고 Billing에서 크레딧을 충전합니다(카드 결제).</li><li>Settings → API Keys에서 키를 만들어 복사합니다. 키는 한 번만 보이니 따로 보관하세요.</li><li>설정 → AI 분석 → <b>API로 바로 분석</b>을 누르고 키를 붙여 넣은 뒤 <b>연결 확인</b>을 누릅니다.</li><li>이제 분석에서 보내기를 누르면 복사·붙여넣기 없이 결과가 바로 나옵니다. 긴 스캔 PDF 원본도 그대로 읽습니다.</li></ol><p>PIN 잠금을 켜면 키도 암호화됩니다. 이번 달 사용 건수와 추정 금액은 설정에서 봅니다.</p>`],
  ['기한 계산과 알림', `<p>진술최고 1주, 지급명령·이행권고·화해권고·조정·항소 2주, 소장 답변서 30일 등은 송달일만 넣으면 앱이 계산합니다. 말일이 주말·공휴일이면 다음 영업일로 미루고, 권장 제출일은 그보다 앞으로 잡습니다. 법정 기한이 없는 민원·내용증명 등은 날짜를 직접 정합니다. <b>캘린더 등록</b>을 누르면 D-14·7·3·1·당일 알림이 휴대폰 캘린더에 들어갑니다.</p>`],
  ['사건대장 — 기록과 과거 사례', `<p>저장한 사건을 기한 순으로 봅니다. 사건을 열면 처리 결과, 초안, 가린 사진(암호화 보관)을 남길 수 있습니다. 처리 결과를 적어 두면 다음에 비슷한 서류가 왔을 때 <b>비슷한 과거 사례</b>로 함께 보여 주고, 그 사례를 참고해 초안을 다시 쓸 수 있습니다.</p>`],
  ['캘린더 — 엑셀 소송일정', `<ol><li>캘린더 → <b>엑셀 올리기</b>에서 .xlsx 또는 .csv 파일을 고릅니다.</li><li>찾은 일정과 읽지 못한 칸을 확인합니다. 열이 잘못 연결됐으면 <b>열 연결 확인·바꾸기</b>에서 고칩니다.</li><li><b>캘린더에 넣기</b>를 누르면 끝입니다. 파일이 바뀌면 다시 올려 <b>바꾸기</b>를 고르세요. 파일은 자동으로 다시 읽지 않습니다.</li></ol>`],
@@ -1387,6 +1390,8 @@ function litAct(a,t){ const c=cases.find(x=>x.id===st.id);
   else if(a==='rep'){ st.rp=st.rp||{u:'m',d:today()}; go('rep'); } else if(a==='repback') go(st.tab);
   else if(a==='rpprev'||a==='rpnext'){ const P=st.rp, n=a==='rpnext'?1:-1, x=pd(P.d); P.d=P.u==='w'?add(P.d,7*n):P.u==='y'?ds(new Date(x.getFullYear()+n,0,1)):ds(new Date(x.getFullYear(),x.getMonth()+(P.u==='q'?3:1)*n,1)); render(); }
   else if(a==='rpcopy') copy(st.rpt,'보고용 요약을 복사했습니다'); else if(a==='rpshare') shareOrCopy(st.rpt,'보고용 요약을 복사했습니다');
+  else if(a==='rpai' && useApi()){ busyOn('보고서 문장 다듬는 중',''); apiCall(`[나의매니저] 아래 소송 현황 집계를 바탕으로 업무보고(사업계획·실적보고)에 넣을 문장을 작성해 주세요. 숫자와 건수는 바꾸지 말고 개조식으로 한 쪽 안에 정리한 뒤, 마지막에 주요 이슈와 향후 대응 계획을 2~3줄로 써 주세요. 가려진 표시는 추측하지 마세요. 보고서 본문만 출력하세요.\n\n`+maskText(st.rpt),[],[],3000).then(x=>{ busyOff(); st.rpAi=x.trim(); modal(`<div class="row"><b>보고서 문장</b><button class="ib" data-act="mclose" aria-label="닫기">✕</button></div><pre class="tpl" style="max-height:60vh">${esc(st.rpAi)}</pre><button class="btn" data-act="rpaicopy" style="margin-top:10px">복사</button>`); }).catch(e=>{ busyOff(); toast(e.message); }); }
+  else if(a==='rpaicopy') copy(st.rpAi,'보고서 문장을 복사했습니다');
   else if(a==='rpai') shareTo(keys.main, `[나의매니저] 아래 소송 현황 집계를 바탕으로 업무보고(사업계획·실적보고)에 넣을 문장을 작성해 주세요. 숫자와 건수는 바꾸지 말고 개조식으로 한 쪽 안에 정리한 뒤, 마지막에 주요 이슈와 향후 대응 계획을 2~3줄로 써 주세요. 가려진 표시는 추측하지 마세요.\n\n`+maskText(st.rpt), []);
   else if(a==='rpcsv'){ const ok=download('소송현황-'+today()+'.csv', rpCsv(), 'text/csv'); if(ok!==null) toast(ok?'소송현황표를 받았습니다 · 엑셀로 열 수 있습니다':'다운로드가 막혀 있습니다'); }
   else if(a==='litmsg'&&c) shareOrCopy(litMsg(c,t.dataset.k),'메시지 초안을 복사했습니다');
@@ -1422,6 +1427,37 @@ async function ocrGo(){ const A=st.an, r=A.pend, max=Math.min(r.pages,300), list
     A.pdfs=A.pdfs||[]; A.pdfs.push({file:r.file, name:r.file.name, pages:r.pages, text:body}); A.pend=null;
     if(A.hint==='auto'||A.autoSet) setAuto(classify(body),'읽은 글'); toast(`${pages.length}쪽의 글자를 읽었습니다 · 개인정보는 보낼 때 자동으로 가립니다`); render(); }
   catch(e){ busyOff(); toast('글자 읽기를 쓸 수 없습니다 (인터넷 연결 확인) · 쪽을 골라 사진으로 올려 주세요'); pdfAsk(); } }
+/* ---------- Claude API로 바로 분석 (건당 과금) ---------- */
+const API_MODELS={'claude-sonnet-5-6':['기본 · Sonnet 5.6',2,10],'claude-haiku-5-5':['빠름·저렴 · Haiku 5.5',0.1,0.5],'claude-opus-5-6':['정밀 · Opus 5.6',4,20]};
+const useApi=()=>keys.mode==='api'&&!!keys.apiKey;
+const fileB64=f=>new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(f); });
+function apiErr(s,j){ const m=((j&&j.error&&j.error.message)||'').toLowerCase();
+  if(s===401) return 'API 키가 맞지 않습니다. 설정에서 키를 다시 확인하세요';
+  if(/credit|balance|billing/.test(m)) return 'API 크레딧(잔액)이 부족합니다. Claude 콘솔에서 충전하세요';
+  if(s===429) return '요청이 몰렸습니다. 1분쯤 뒤 다시 시도하세요'; if(s===413||/too large|too long|maximum/.test(m)) return '서류가 너무 큽니다. 쪽을 나누거나 글자 읽기(OCR)로 보내 주세요';
+  if(s>=500) return 'Claude 서버가 바쁩니다. 잠시 뒤 다시 시도하세요'; return 'API 오류 ('+s+') '+((j&&j.error&&j.error.message)||''); }
+async function apiCall(prompt, imgs, pdfs, maxTok){
+  const content=[]; for(const f of pdfs||[]) content.push({type:'document',source:{type:'base64',media_type:'application/pdf',data:await fileB64(f)}});
+  for(const d of imgs||[]) content.push({type:'image',source:{type:'base64',media_type:(String(d).match(/^data:([^;]+)/)||[])[1]||'image/jpeg',data:String(d).split(',')[1]}});
+  content.push({type:'text',text:prompt}); const model=API_MODELS[keys.model]?keys.model:'claude-sonnet-5-6';
+  let r; try{ r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'x-api-key':keys.apiKey,'anthropic-version':'2023-06-01','content-type':'application/json','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:maxTok||8000,messages:[{role:'user',content}]})}); }
+  catch(e){ throw new Error('인터넷 연결을 확인하세요 (회사 와이파이가 막고 있을 수도 있습니다)'); }
+  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(apiErr(r.status,j));
+  const u=j.usage||{}, P=API_MODELS[model], mon=today().slice(0,7); if(!keys.usage||keys.usage.m!==mon) keys.usage={m:mon,n:0,usd:0};
+  keys.usage.n++; keys.usage.usd+=((u.input_tokens||0)+(u.cache_creation_input_tokens||0)+(u.cache_read_input_tokens||0))*P[1]/1e6+(u.output_tokens||0)*P[2]/1e6; save();
+  if(j.stop_reason==='max_tokens') toast('답이 길어 끝부분이 잘렸을 수 있습니다');
+  return (j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n'); }
+async function apiAnalyze(){ const A=st.an; busyOn('Claude가 분석하는 중', '보통 20초~1분 · 쪽수가 많으면 더 걸립니다');
+  try{ const t=await apiCall(mainPrompt(A.masked, A.hint, A.blurred.length, A.noMask, A.rawPdfs.length), A.blurred, A.rawPdfs); busyOff(); loadPaste(t); if(st.an.step==='res') toast('분석을 마쳤습니다 · 이번 달 '+keys.usage.n+'건, 약 $'+keys.usage.usd.toFixed(2)); }
+  catch(e){ busyOff(); A.err=e.message+' · 아래 [AI 앱으로 보내기]로 대신 보낼 수 있습니다'; render(); } }
+function apiCard(){ const u=keys.usage&&keys.usage.m===today().slice(0,7)?keys.usage:{n:0,usd:0}, on=keys.mode==='api';
+  return `<div class="small" style="margin:12px 0 6px">분석 방식</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ${on?'ghost':''}" data-act="setmode" data-m="app">AI 앱으로 보내기<br>(구독·복사)</button><button class="btn ${on?'':'ghost'}" data-act="setmode" data-m="api">API로 바로 분석<br>(건당 과금)</button></div>
+  ${on?`<label class="field">Claude API 키<input type="password" id="k-apiKey" autocomplete="off" value="${esc(keys.apiKey||'')}" placeholder="sk-ant-로 시작하는 키"></label>
+    <label class="field">모델<select id="k-model">${Object.entries(API_MODELS).map(([k,v])=>`<option value="${k}" ${(keys.model||'claude-sonnet-5-6')===k?'selected':''}>${v[0]} (입력 $${v[1]}·출력 $${v[2]})</option>`).join('')}</select></label><div class="small" style="margin-top:4px">괄호 안은 100만 토큰당 달러 요금입니다. 소장 한 건은 보통 Sonnet 기준 100~300원, Haiku 기준 10원 안팎입니다.</div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px"><button class="btn ghost" data-act="apitest" ${keys.apiKey?'':'disabled'}>연결 확인</button><a class="btn ghost" href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener" style="text-decoration:none">키 만들러 가기</a></div>
+    <div class="row" style="margin-top:10px;font-size:14px"><span>이번 달 사용</span><b>${u.n}건 · 약 $${u.usd.toFixed(2)}</b></div>
+    ${ls.get(EKEY)?'':'<div class="banner" style="margin:10px 0 0">PIN 잠금이 꺼져 있어 API 키가 암호화되지 않습니다. 아래 보안에서 PIN 잠금을 켜 주세요.</div>'}
+    <div class="small" style="margin-top:8px;line-height:1.6">키는 이 휴대폰에만 저장되고 Anthropic 서버로만 보냅니다. 가린 사진·글만 보내며, 원본 보내기를 고른 경우에만 원본이 갑니다. 사용 금액은 앱이 계산한 추정치이니 정확한 금액은 Claude 콘솔에서 확인하세요.</div>`:''}`; }
 /* ---------- 렌더 ---------- */
 function render(){
   if (locked) { $('#view').innerHTML = `<div class="lock"><svg width="64" height="64" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#fff" fill-opacity=".12"/><path d="M40 30v-5a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v5" fill="none" stroke="#fff" stroke-width="4"/><rect x="18" y="30" width="64" height="46" rx="7" fill="#fff"/><circle cx="50" cy="56" r="12" fill="#F5A524"/><path d="M44 56l4 4 8-8" fill="none" stroke="#14213D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="font-size:20px">나의매니저가 잠겨 있습니다</b><form id="lockf" style="display:flex;flex-direction:column;gap:12px;align-items:center"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN" placeholder="PIN"><button class="btn" style="background:#fff;color:var(--navy);width:220px">열기</button></form><span style="font-size:12.5px;color:#C9D3E6;text-align:center;max-width:280px">데이터는 이 PIN으로 암호화되어 있습니다. PIN을 잊으면 백업 없이 되살릴 수 없습니다.</span></div>`; document.querySelector('.tabs').style.display='none'; setTimeout(()=>{ const i=$('#pin'); i&&i.focus(); },50); return; }
@@ -1533,7 +1569,10 @@ document.addEventListener('click', e=>{
   else if(a==='pdfraw'){ const r=st.an.pend; st.an.pdfs=st.an.pdfs||[]; st.an.pdfs.push({file:r.file, name:r.file.name, pages:r.pages}); st.an.pend=null; closeModal(); toast('PDF 원본을 올렸습니다 · [가리지 않고 바로 AI에 보내기]를 누르세요'); render(); if(!st.an.text && !st.an.imgs.length) renderPages(r.pdf,[1]).then(xs=>classifyImg(xs[0])).catch(()=>{}); }
   else if(a==='pdfcancel'){ st.an.pend=null; closeModal(); }
   else if(a==='ansend'){ st.an.noMask=false; if((st.an.pdfs||[]).some(x=>!x.text)) toast('원본으로 올린 PDF는 가린 전송에서 빠집니다'); sendMain(); }
-  else if(a==='nomask'){ readAn(); if(!st.an.imgs.length && !st.an.text && !(st.an.pdfs||[]).length) return toast('사진이나 글을 먼저 올려 주세요'); modal(`<b>가리지 않고 보낼까요?</b><p class="small" style="line-height:1.6">사진과 글이 <b>원본 그대로</b> AI 앱으로 갑니다. 이름·주민번호·계좌·주소가 있으면 AI 앱의 대화 기록에 남을 수 있습니다. 개인정보가 없는 서류에만 쓰세요.</p><div class="small" style="margin:4px 0 6px">보낼 AI 앱</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${AIS_ID.map(k=>`<button class="btn ${keys.main===k?'':'ghost'}" data-nomaskto="${k}">${AIS[k].n}</button>`).join('')}</div><button class="btn ghost" data-act="mclose" style="margin-top:8px">취소 · 가리고 보내기</button>`); }
+  else if(a==='nomask'){ readAn(); if(!st.an.imgs.length && !st.an.text && !(st.an.pdfs||[]).length) return toast('사진이나 글을 먼저 올려 주세요'); modal(`<b>가리지 않고 보낼까요?</b><p class="small" style="line-height:1.6">사진과 글이 <b>원본 그대로</b> AI 앱으로 갑니다. 이름·주민번호·계좌·주소가 있으면 AI 앱의 대화 기록에 남을 수 있습니다. 개인정보가 없는 서류에만 쓰세요.</p><div class="small" style="margin:4px 0 6px">보낼 AI 앱</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${useApi()?'<button class="btn" data-nomaskto="claude" style="grid-column:1/-1">Claude API로 바로 분석</button>':AIS_ID.map(k=>`<button class="btn ${keys.main===k?'':'ghost'}" data-nomaskto="${k}">${AIS[k].n}</button>`).join('')}</div><button class="btn ghost" data-act="mclose" style="margin-top:8px">취소 · 가리고 보내기</button>`); }
+  else if(a==='setmode'){ keys.mode=t.dataset.m; save(); render(); }
+  else if(a==='apitest'){ busyOn('연결 확인 중',''); apiCall('연결 확인입니다. OK라고만 답하세요.',[],[],10).then(x=>{ busyOff(); toast('연결됐습니다 · '+API_MODELS[keys.model||'claude-sonnet-5-6'][0]); render(); }).catch(e=>{ busyOff(); toast(e.message); }); }
+  else if(a==='apifallback'){ const A=st.an; A.err=null; render(); if(A.rawPdfs.length) return openWithPrompt(); shareTo(A.ai||keys.main, mainPrompt(A.masked, A.hint, A.blurred.length, A.noMask, A.rawPdfs.length), A.blurred); }
   else if(a==='reshare'){ const A=st.an; if((A.rawPdfs||[]).length) return openWithPrompt(); shareTo(A.ai||keys.main, mainPrompt(A.masked, A.hint, (A.blurred||[]).length, A.noMask, (A.rawPdfs||[]).length), [...(A.rawPdfs||[]), ...(A.blurred||[])], (A.rawPdfs||[]).length>0); }
   else if(a==='anpaste'){ loadPaste(); }
   else if(a==='rawgo'){ rawGo(); }
@@ -1606,7 +1645,7 @@ document.addEventListener('change', e=>{
   if(t.id==='an-hint'){ st.an.hint=t.value; st.an.autoSet=false; st.an.autoNote=t.value==='auto'?'':'직접 고른 서류 종류: '+R(t.value).name; return; }
   if(t.id==='an-served'){ st.an.res.servedDate=t.value; render(); return; }
   if(t.id==='an-dl'){ st.an.dl=t.value; render(); return; }
-  if(/^k-/.test(t.id)){ const f=t.id.slice(2); keys[f]= t.type==='checkbox'?t.checked:t.value.trim(); save(); toast('저장했습니다'); return; }
+  if(/^k-/.test(t.id)){ const f=t.id.slice(2); keys[f]= t.type==='checkbox'?t.checked:t.value.trim(); save(); toast('저장했습니다'); if(t.id==='k-apiKey'||t.id==='k-model') render(); return; }
   if(t.id==='f-rule'){ readForm(); const r=R(t.value); st.draft.rule=t.value; st.draft.cat=r.cat; if(r.must) st.draft.pre=[...new Set([...st.draft.pre,...MUSTPRE])]; render(); }
   else if(t.id==='f-start'||t.id==='f-manual'){ readForm(); render(); }
   else if(t.dataset.pre!==undefined){ const p=+t.dataset.pre; st.draft.pre = t.checked?[...new Set([...st.draft.pre,p])]:st.draft.pre.filter(x=>x!==p); }
