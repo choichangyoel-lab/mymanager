@@ -1032,7 +1032,7 @@ function installCard(){
 
 /* ---------- 앱 주소 · 설치 안내 · 사용법 ---------- */
 const APP_URL = 'https://choichangyoel-lab.github.io/mymanager/';
-const APP_VER = '24';
+const APP_VER = '25';
 try{ if(!history.state) history.replaceState({root:1},''); }catch(e){}
 const HELP = [
  ['처음 시작하기', `<ol><li>설치 안내가 뜨면 <b>앱 설치</b>(안드로이드) 또는 <b>공유 → 홈 화면에 추가</b>(아이폰)를 누릅니다.</li><li>설정 → 보안에서 <b>앱 잠금(PIN)</b>을 켭니다. 켜면 사건·사진이 암호화됩니다.</li><li>휴대폰에 Claude·ChatGPT·Gemini 앱 중 쓰는 앱을 설치하고 로그인해 둡니다.</li></ol>`],
@@ -1123,7 +1123,7 @@ V.cal = () => {
   const sel=by[st.cd]||[], next=all.filter(x=>x.date>=t0&&!x.done&&x.date!==st.cd), mon=all.filter(x=>x.date.startsWith(st.cm)).length;
   const up=events.filter(e=>e.date>=t0).length;
   return `<div class="bar"><h2 style="padding-left:12px">캘린더</h2><button class="chip" data-act="evnew">+ 일정</button><button class="chip" data-act="xlopen" style="background:var(--navy);color:#fff;border-color:var(--navy)">엑셀 올리기</button></div>
-  <div class="card" style="padding:10px 6px 8px">
+  <div class="card calswipe" style="padding:10px 6px 8px;touch-action:pan-y">
     <div class="row" style="padding:0 4px 6px"><button class="ib" data-act="cprev" aria-label="이전 달">${back}</button><b style="font-size:17px">${y}년 ${m}월 <span class="small" style="font-weight:400">${mon}건</span></b><span style="display:flex;align-items:center"><button class="chip" data-act="ctoday">오늘</button><button class="ib" data-act="cnext" aria-label="다음 달" style="transform:scaleX(-1)">${back}</button></span></div>
     <div class="cgrid chead">${WK.map((w,i)=>`<span style="${i===0?'color:var(--red)':i===6?'color:#2457A6':''}">${w}</span>`).join('')}</div>
     <div class="cgrid">${cells.join('')}</div>
@@ -1481,6 +1481,13 @@ window.addEventListener('popstate', e=>{
   st.view=h.v; st.tab=h.t; st.id=h.id; if(h.v==='form'||h.v==='evform'){ st.view=h.t==='cal'?'cal':h.t==='set'?'set':'list'; }
   if(h.v==='xl'&&!st.xl) st.view='cal'; if(h.v==='rep'&&!st.rp) st.view='list';
   navPop=true; render(); navPop=false; window.scrollTo(0,0); });
+/* 캘린더 옆으로 쓸어 달 넘기기 */
+let swX=null, swY=0, swT=0;
+document.addEventListener('touchstart', e=>{ swX=null; if(st.view!=='cal'||e.touches.length!==1||!e.target.closest('.calswipe')) return; swX=e.touches[0].clientX; swY=e.touches[0].clientY; swT=Date.now(); }, {passive:true});
+document.addEventListener('touchend', e=>{ if(swX===null) return; const t=e.changedTouches[0], dx=t.clientX-swX, dy=t.clientY-swY; swX=null;
+  if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-swT>800) return; swClick=Date.now(); calAct(dx<0?'cnext':'cprev'); }, {passive:true});
+let swClick=0;
+document.addEventListener('click', e=>{ if(Date.now()-swClick<350){ e.stopPropagation(); e.preventDefault(); } }, true);
 /* ---------- 렌더 ---------- */
 function render(){
   if (locked) { $('#view').innerHTML = `<div class="lock"><svg width="64" height="64" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#fff" fill-opacity=".12"/><path d="M40 30v-5a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v5" fill="none" stroke="#fff" stroke-width="4"/><rect x="18" y="30" width="64" height="46" rx="7" fill="#fff"/><circle cx="50" cy="56" r="12" fill="#F5A524"/><path d="M44 56l4 4 8-8" fill="none" stroke="#14213D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="font-size:20px">나의매니저가 잠겨 있습니다</b><form id="lockf" style="display:flex;flex-direction:column;gap:12px;align-items:center"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN" placeholder="PIN"><button class="btn" style="background:#fff;color:var(--navy);width:220px">열기</button></form><span style="font-size:12.5px;color:#C9D3E6;text-align:center;max-width:280px">데이터는 이 PIN으로 암호화되어 있습니다. PIN을 잊으면 백업 없이 되살릴 수 없습니다.</span></div>`; document.querySelector('.tabs').style.display='none'; setTimeout(()=>{ const i=$('#pin'); i&&i.focus(); },50); return; }
