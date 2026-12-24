@@ -215,9 +215,9 @@ let prefs = {calPrivate:true, maskList:true, lockAfter:60};
 try { Object.assign(prefs, JSON.parse(ls.get(PKEY)||'{}')); } catch(e){}
 const savePrefs = () => ls.set(PKEY, JSON.stringify(prefs));
 let keys = {main:'claude', cross:true, usePast:true, maskWords:''};
-const pack = () => ({v:2, cases, events, keys});
-const unpack = o => { events=(o&&Array.isArray(o.events))?o.events:[]; if(Array.isArray(o)) cases=o; else { cases=(o&&o.cases)||[]; Object.assign(keys,(o&&o.keys)||{}); } ['claude','openai','cm','om'].forEach(k=>delete keys[k]); if(!['claude','gpt','gemini'].includes(keys.main)) keys.main='claude'; };
-let cases = [], events = [], key = null, locked = false, fails = 0, waitUntil = 0;
+const pack = () => ({v:2, cases, events, prog, keys});
+const unpack = o => { events=(o&&Array.isArray(o.events))?o.events:[]; prog=(o&&o.prog&&typeof o.prog==='object')?o.prog:{}; if(Array.isArray(o)) cases=o; else { cases=(o&&o.cases)||[]; Object.assign(keys,(o&&o.keys)||{}); } ['claude','openai','cm','om'].forEach(k=>delete keys[k]); if(!['claude','gpt','gemini'].includes(keys.main)) keys.main='claude'; };
+let cases = [], events = [], prog = {}, key = null, locked = false, fails = 0, waitUntil = 0;
 const te = new TextEncoder(), td = new TextDecoder();
 const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
 const ub = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
@@ -249,7 +249,7 @@ async function unlock(pin){
   try { const box = JSON.parse(ls.get(EKEY)); const k = await derive(pin, ub(box.salt)); unpack(await unseal(box, k)); key = k; salt = ub(box.salt); locked = false; fails = 0; render(); maybeTour(); }
   catch(e){ fails++; if (fails >= 5) { waitUntil = Date.now()+30000; fails = 0; toast('5번 틀렸습니다. 30초 뒤에 다시 시도하세요'); } else toast('PIN이 맞지 않습니다'); const i=document.getElementById('pin'); if(i){ i.value=''; i.focus(); } }
 }
-function lockNow(){ if (!ls.get(EKEY)) return; cases = []; events = []; st.xl = null; st.ed = null; key = null; locked = true; closeModal(); render(); }
+function lockNow(){ if (!ls.get(EKEY)) return; cases = []; events = []; prog = {}; st.up = null; st.xl = null; st.ed = null; key = null; locked = true; closeModal(); render(); }
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = Date.now(); if (ls.get(EKEY)) document.body.classList.add('hid'); }
@@ -1032,7 +1032,7 @@ function installCard(){
 
 /* ---------- 앱 주소 · 설치 안내 · 사용법 ---------- */
 const APP_URL = 'https://choichangyoel-lab.github.io/mymanager/';
-const APP_VER = '25';
+const APP_VER = '27';
 try{ if(!history.state) history.replaceState({root:1},''); }catch(e){}
 const HELP = [
  ['처음 시작하기', `<ol><li>설치 안내가 뜨면 <b>앱 설치</b>(안드로이드) 또는 <b>공유 → 홈 화면에 추가</b>(아이폰)를 누릅니다.</li><li>설정 → 보안에서 <b>앱 잠금(PIN)</b>을 켭니다. 켜면 사건·사진이 암호화됩니다.</li><li>휴대폰에 Claude·ChatGPT·Gemini 앱 중 쓰는 앱을 설치하고 로그인해 둡니다.</li></ol>`],
@@ -1041,6 +1041,7 @@ const HELP = [
  ['API로 바로 분석', `<ol><li>platform.claude.com에 가입하고 Billing에서 크레딧을 충전합니다(카드 결제).</li><li>Settings → API Keys에서 키를 만들어 복사합니다. 키는 한 번만 보이니 따로 보관하세요.</li><li>설정 → AI 분석 → <b>API로 바로 분석</b>을 누르고 키를 붙여 넣은 뒤 <b>연결 확인</b>을 누릅니다.</li><li>이제 분석에서 보내기를 누르면 복사·붙여넣기 없이 결과가 바로 나옵니다. 긴 스캔 PDF 원본도 그대로 읽습니다.</li></ol><p>PIN 잠금을 켜면 키도 암호화됩니다. 이번 달 사용 건수와 추정 금액은 설정에서 봅니다.</p>`],
  ['기한 계산과 알림', `<p>진술최고 1주, 지급명령·이행권고·화해권고·조정·항소 2주, 소장 답변서 30일 등은 송달일만 넣으면 앱이 계산합니다. 말일이 주말·공휴일이면 다음 영업일로 미루고, 권장 제출일은 그보다 앞으로 잡습니다. 법정 기한이 없는 민원·내용증명 등은 날짜를 직접 정합니다. <b>캘린더 등록</b>을 누르면 D-14·7·3·1·당일 알림이 휴대폰 캘린더에 들어갑니다.</p>`],
  ['사건대장 — 기록과 과거 사례', `<p>저장한 사건을 기한 순으로 봅니다. 사건을 열면 처리 결과, 초안, 가린 사진(암호화 보관)을 남길 수 있습니다. 처리 결과를 적어 두면 다음에 비슷한 서류가 왔을 때 <b>비슷한 과거 사례</b>로 함께 보여 주고, 그 사례를 참고해 초안을 다시 쓸 수 있습니다.</p>`],
+ ['기일·진행 업데이트', `<ol><li>캘린더 → <b>진행 업데이트</b>, 또는 일정·사건을 눌러 <b>기일·진행 업데이트</b>를 엽니다.</li><li>사건번호를 복사해 나의 사건검색에서 조회하고, 기일내용·진행내용 화면을 전체 선택해 복사합니다.</li><li>앱으로 돌아와 <b>붙여넣기</b>를 누르면 새 기일, 시간·법정 변경, 취소·변경된 기일을 찾아 보여 줍니다. <b>캘린더에 반영</b>을 누르면 끝입니다.</li></ol><p>법원 사이트는 조회 때마다 당사자명과 자동입력방지 문자를 요구해서, 앱이 혼자 읽어 오지는 못합니다.</p>`],
  ['캘린더 — 엑셀 소송일정', `<ol><li>캘린더 → <b>엑셀 올리기</b>에서 .xlsx 또는 .csv 파일을 고릅니다.</li><li>찾은 일정과 읽지 못한 칸을 확인합니다. 열이 잘못 연결됐으면 <b>열 연결 확인·바꾸기</b>에서 고칩니다.</li><li><b>캘린더에 넣기</b>를 누르면 끝입니다. 파일이 바뀌면 다시 올려 <b>바꾸기</b>를 고르세요. 파일은 자동으로 다시 읽지 않습니다.</li></ol>`],
  ['소송 관리 · 보고서', `<ol><li>소장을 분석해 저장하거나 직접 등록에서 '소송·분쟁 관리'를 고르면 <b>소송 정보</b>(회사 지위, 소송가액, 사업 구분, 관련 부서, 비용 부담, 로펌, 다음 기일)를 넣을 수 있습니다.</li><li>사건을 열면 <b>후속조치</b> 7단계(팀 공유 → 요약 → 기안 → 비용 부서 → 현업 통보 → 로펌 선임 → 현황표 등록)를 체크하고, 팀 공유·현업 통보·기안 요지 초안을 바로 보냅니다.</li><li>다음 기일은 캘린더에 자동으로 들어갑니다. 같은 사건번호의 기일 통지서를 분석하면 그 사건에 기일이 붙습니다.</li><li>사건대장 → <b>소송현황 보고</b>에서 주간·월간·분기·연간 현황(진행 건수, 소송가액 합계, 신규·종결, 사업 구분별, 기일)을 보고, 요약 복사·AI 문장 다듬기·엑셀 현황표를 받습니다.</li></ol>`],
  ['법률용어 사전', `<p>판단·서식 탭 맨 위 <b>법률용어 사전</b>에서 금융회사 법무에서 자주 쓰는 용어 69개를 쉬운 말과 실무 예시로 봅니다. 검색과 분야별 보기가 됩니다.</p>`],
@@ -1122,7 +1123,7 @@ V.cal = () => {
   }
   const sel=by[st.cd]||[], next=all.filter(x=>x.date>=t0&&!x.done&&x.date!==st.cd), mon=all.filter(x=>x.date.startsWith(st.cm)).length;
   const up=events.filter(e=>e.date>=t0).length;
-  return `<div class="bar"><h2 style="padding-left:12px">캘린더</h2><button class="chip" data-act="evnew">+ 일정</button><button class="chip" data-act="xlopen" style="background:var(--navy);color:#fff;border-color:var(--navy)">엑셀 올리기</button></div>
+  return `<div class="bar"><h2 style="padding-left:12px">캘린더</h2><button class="chip" data-act="evnew">+ 일정</button><button class="chip" data-act="upd">진행 업데이트</button><button class="chip" data-act="xlopen" style="background:var(--navy);color:#fff;border-color:var(--navy)">엑셀 올리기</button></div>
   <div class="card calswipe" style="padding:10px 6px 8px;touch-action:pan-y">
     <div class="row" style="padding:0 4px 6px"><button class="ib" data-act="cprev" aria-label="이전 달">${back}</button><b style="font-size:17px">${y}년 ${m}월 <span class="small" style="font-weight:400">${mon}건</span></b><span style="display:flex;align-items:center"><button class="chip" data-act="ctoday">오늘</button><button class="ib" data-act="cnext" aria-label="다음 달" style="transform:scaleX(-1)">${back}</button></span></div>
     <div class="cgrid chead">${WK.map((w,i)=>`<span style="${i===0?'color:var(--red)':i===6?'color:#2457A6':''}">${w}</span>`).join('')}</div>
@@ -1145,9 +1146,9 @@ V.evform = () => {
 function evModal(id){
   const e=events.find(x=>x.id===id); if(!e) return; st.eid=id; const c=evCase(e);
   modal(`<div class="row"><b style="font-size:16px">${esc(evTitle(e))}</b><button class="ib" data-act="mclose" aria-label="닫기">✕</button></div>
-  <dl class="kv" style="margin:4px 0 14px">${[['일정',e.kind],['날짜',kd(e.date)+(e.time?' '+e.time:'')+' · '+dlabel(diff(e.date))],['사건번호',e.no],['법원',e.court],['장소',e.place],['당사자',e.party],['메모',e.memo],['엑셀',e.src==='xl'?e.from:'']].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd style="font-weight:500;white-space:pre-wrap;word-break:break-word">${esc(x[1])}</dd>`).join('')}</dl>
+  ${(()=>{ const pl=prog[normNo(e.no)]||[]; return pl.length?`<div class="small" style="background:#F4F7FB;border-radius:8px;padding:8px 10px;margin:6px 0 4px;line-height:1.55"><b style="color:var(--ink)">최근 진행</b>${pl.slice(0,3).map(p=>`<div>${p.d.slice(2).replace(/-/g,".")} ${esc(p.t)}</div>`).join("")}</div>`:""; })()}<dl class="kv" style="margin:4px 0 14px">${[['일정',e.kind],['날짜',kd(e.date)+(e.time?' '+e.time:'')+' · '+dlabel(diff(e.date))],['사건번호',e.no],['법원',e.court],['장소',e.place],['당사자',e.party],['메모',e.memo],['엑셀',e.src==='xl'?e.from:'']].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd style="font-weight:500;white-space:pre-wrap;word-break:break-word">${esc(x[1])}</dd>`).join('')}</dl>
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="evedit">수정</button><button class="btn ghost" data-act="evno" ${e.no?'':'disabled'}>사건번호 복사</button></div>
-  <button class="btn ${c?'ghost':''}" data-act="evics" style="margin-top:8px">휴대폰 캘린더에 알림 등록</button>${c?`<button class="btn" data-open="${c.id}" style="margin-top:8px">사건대장에서 열기</button>`:''}`);
+  <button class="btn" data-act="upd" data-no="${esc(e.no||'')}" style="margin-top:8px">기일·진행 업데이트</button><button class="btn ghost" data-act="evics" style="margin-top:8px">휴대폰 캘린더에 알림 등록</button>${c?`<button class="btn" data-open="${c.id}" style="margin-top:8px">사건대장에서 열기</button>`:''}`);
 }
 function evIcs(list){
   const now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z', e=s=>String(s||'').replace(/[\\;,]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n'), pv=prefs.calPrivate;
@@ -1339,6 +1340,7 @@ function litDetail(c){ if(!isLit(c)) return ''; const L=c.lit||{}, f=L.fu||{}, n
     <label class="field">진행 단계<select id="ld-stage">${LSTAGE.map(x=>`<option ${x===(L.stage||'접수')?'selected':''}>${x}</option>`).join('')}</select></label>
     <div class="row" style="margin-top:14px"><b style="font-size:14px">후속조치</b><span class="pill ${nf===FU.length?'grn':'amb'}">${nf} / ${FU.length}</span></div>
     ${FU.map((x,i)=>`<label class="chk"><input type="checkbox" data-fu="${i}" ${f[i]?'checked':''}><span style="flex:1">${x}</span>${f[i]?`<span class="small">${f[i].slice(5).replace('-','.')}</span>`:''}</label>`).join('')}
+    <button class="btn ghost" data-act="upd" data-no="${esc(c.no||'')}" style="margin-top:12px">기일·진행 업데이트 (나의 사건검색 내용 붙여넣기)</button>
     <div class="small" style="margin:10px 0 6px">메시지 초안 (보내기 전에 내용을 확인하세요)</div>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${[['team','팀 공유'],['dept','현업 통보'],['gian','기안 요지']].map(x=>`<button class="btn ghost" data-act="litmsg" data-k="${x[0]}" style="min-height:44px;padding:0 6px;font-size:13.5px">${x[1]}</button>`).join('')}</div></div>`; }
 /* 보고서 */
@@ -1488,6 +1490,78 @@ document.addEventListener('touchend', e=>{ if(swX===null) return; const t=e.chan
   if(Math.abs(dx)<50||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-swT>800) return; swClick=Date.now(); calAct(dx<0?'cnext':'cprev'); }, {passive:true});
 let swClick=0;
 document.addEventListener('click', e=>{ if(Date.now()-swClick<350){ e.stopPropagation(); e.preventDefault(); } }, true);
+/* ---------- 사건 진행 업데이트: 나의 사건검색 내용을 붙여 넣으면 기일 자동 반영 ---------- */
+const RESRE=/(기일\s*변경|변경|취소|추후\s*지정|추정|연기|속행|변론\s*종결|종결|판결\s*선고|선고|조정\s*성립|조정\s*불성립|화해|취하|기각|인용|각하|해제|진행)/;
+const CANCEL=r=>/변경|취소|추후\s*지정|추정|연기/.test(r||'')&&!/속행/.test(r||'');
+function parseProg(txt, want){
+  const L=String(txt||'').split(/\r?\n/).map(l=>l.replace(/[ \t\u00a0]+/g,' ').trim()).filter(Boolean), H=[], P=[];
+  const nos=[...new Set(L.map(normNo).filter(Boolean))], no=want&&nos.includes(normNo(want))?normNo(want):(nos[0]||normNo(want)||''), DR1=new RegExp(DRE.source);
+  L.forEach(l=>{ const ds=parseDates(l,0,false); if(!ds.length||normNo(l)===l.replace(/\s/g,'')) return; const multi=ds.length>1; const d=ds[0], post=d.post||'', k=(post.match(KIND)||[])[0]||'', ty=k?evType(k):'';
+    const res=((post.replace(k,'').match(RESRE)||[])[0]||'').replace(/\s/g,''), place=((post.match(/제?\s?\d{2,4}\s?호\s?(?:법정|조정실|심문실|중법정|소법정)?|[가-힣]+법정/)||[])[0]||'').trim();
+    if(!multi && k && (ty==='day'||ty==='sen') && d.time && !/통지|발송|송달|제출|신청|접수|명령/.test(post))
+      H.push({date:d.date, time:d.time, kind:k.replace(/\s+/g,''), place, res});
+    else P.push({d:d.date, t:l.replace(DR1,'').replace(/^\s*\([월화수목금토일]\)/,'').replace(/^[\s|·\-]+/,'').replace(/\s+/g,' ').slice(0,160)}); });
+  return {no, nos, H, P};
+}
+function progDiff(R){
+  const E=events.filter(e=>normNo(e.no)===R.no), used=new Set(), out={add:[], chg:[], del:[], same:[], miss:[]};
+  R.H.forEach(h=>{ const m=E.find(e=>!used.has(e.id)&&e.date===h.date&&evType(e.kind)===evType(h.kind))||E.find(e=>!used.has(e.id)&&e.date===h.date);
+    if(CANCEL(h.res)){ if(m){ used.add(m.id); out.del.push({e:m,h}); } return; }
+    if(!m){ if(!out.add.some(x=>x.date===h.date&&x.kind===h.kind)) out.add.push(h); return; } used.add(m.id);
+    if((h.time&&h.time!==m.time)||(h.place&&h.place!==(m.place||''))) out.chg.push({e:m,h}); else out.same.push({e:m,h}); });
+  const fut=R.H.some(h=>h.date>=today()&&!CANCEL(h.res));
+  if(fut) E.filter(e=>!used.has(e.id)&&e.date>=today()).forEach(e=>out.miss.push({e}));
+  return out;
+}
+V.upd = () => { const U=st.up||(st.up={no:'',text:''}), R=U.text?parseProg(U.text,U.no):null, D=R&&R.no?progDiff(R):null, known=[...new Set(events.map(e=>normNo(e.no)).filter(Boolean))];
+  const ln=(ic,c,t,s2)=>`<div class="row" style="padding:8px 0;border-top:1px solid #EEF0F3;font-size:14px"><span><b style="color:${c}">${ic}</b> ${t}</span><span class="small" style="text-align:right">${s2||''}</span></div>`;
+  const ev=x=>esc(kd(x.date)+(x.time?' '+x.time:'')), base=R&&R.no?events.find(e=>normNo(e.no)===R.no):null;
+  return `<div class="bar"><button class="ib" data-act="updback" aria-label="뒤로">${back}</button><h2>사건 진행 업데이트</h2></div>
+  <div class="card"><label class="field">사건번호<input id="up-no" autocomplete="off" list="up-nol" value="${esc(U.no)}" placeholder="예: 2026가합1234 (비워 두면 붙인 글에서 찾음)"><datalist id="up-nol">${known.map(x=>`<option value="${x}">`).join('')}</datalist></label>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px"><button class="btn ghost" data-act="upcopy" ${U.no?'':'disabled'}>사건번호 복사</button>${linkBtn(/타경/.test(U.no)?'auc':'myc',1)}</div>
+    <ol class="small" style="margin:10px 0 0;padding-left:18px;line-height:1.7"><li>사건번호를 복사해 나의 사건검색에서 조회합니다.</li><li><b>기일내용</b>이나 <b>진행내용</b> 화면을 <b>복사</b>하거나 <b>캡처</b>합니다. 캡처는 여러 장 올려도 됩니다.</li><li>돌아와서 <b>붙여넣기</b> 또는 <b>캡처 올리기</b>를 누르면 바뀐 기일을 자동으로 찾습니다.</li></ol></div>
+  <div class="card"><textarea id="up-text" rows="5" autocomplete="off" placeholder="복사한 기일·진행 내용을 여기에 붙여 넣으세요" style="width:100%;border:1px solid #C5CBD6;border-radius:10px;padding:10px;font-size:15px">${esc(U.text)}</textarea>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px"><button class="btn" data-act="uppaste">붙여넣기</button><label class="btn ghost" style="cursor:pointer">캡처 올리기<input type="file" id="up-img" accept="image/*" multiple style="display:none"></label></div>
+    <button class="btn ghost" data-act="upread" style="margin-top:8px">${U.text?'고친 글 다시 읽기':'칸에 넣은 글 읽기'}</button>
+    ${U.ocr?'<div class="small" style="margin-top:8px;color:var(--amb);line-height:1.6">캡처에서 읽은 글입니다. 숫자·시간이 틀릴 수 있으니 아래 미리보기의 날짜를 법원 화면과 맞춰 보세요. 틀린 곳은 위 칸에서 고치고 [고친 글 다시 읽기]를 누르면 됩니다.</div>':''}</div>
+  ${R&&!R.no?'<div class="banner">사건번호를 찾지 못했습니다. 위에 사건번호를 넣어 주세요.</div>':''}
+  ${R&&U.no&&R.nos.length&&!R.nos.includes(normNo(U.no))?`<div class="banner">입력한 사건번호(${esc(U.no)})와 붙인 글의 사건번호(${R.nos.join(', ')})가 다릅니다. 붙인 글의 ${R.no}로 읽었습니다.</div>`:''}
+  ${R&&R.nos.length>1&&!U.no?`<div class="banner" style="background:#FFF4E5;border-color:#F2C98A;color:#6B4A1E">붙인 글에 사건번호가 여러 개 있습니다(${R.nos.join(', ')}). 첫 번째 ${R.no}로 읽었습니다. 다르면 위에서 고르세요.</div>`:''}
+  ${D?`<div class="card"><div class="row"><h3 style="margin:0">${esc(R.no)}${base&&base.title?' · '+esc(base.title):''}</h3><span class="small">기일 ${R.H.length} · 진행 ${R.P.length}</span></div>
+    ${D.add.map(h=>ln('＋ 새 기일','var(--grn)',esc(h.kind),ev(h)+(h.place?' · '+esc(h.place):''))).join('')}
+    ${D.chg.map(x=>ln('↻ 변경','var(--amb)',esc(x.h.kind),`${ev(x.e)} → ${ev(x.h)}${x.h.place&&x.h.place!==x.e.place?' · '+esc(x.h.place):''}`)).join('')}
+    ${D.del.map(x=>ln('✕ 취소·변경','var(--red)',esc(x.e.kind),ev(x.e)+' · '+esc(x.h.res))).join('')}
+    ${D.miss.map((x,i)=>`<label class="chk" style="border-top:1px solid #EEF0F3;padding:8px 0"><input type="checkbox" data-upmiss="${i}" ${st.upKeep&&st.upKeep[i]?'':'checked'}><span style="flex:1;font-size:14px"><b style="color:var(--red)">? 새 기일표에 없음</b> ${esc(x.e.kind)} · ${ev(x.e)}<span class="small" style="display:block">체크하면 지웁니다 (기일이 바뀌었을 가능성)</span></span></label>`).join('')}
+    ${D.same.length?ln('✓ 그대로','var(--mute)',D.same.length+'건',''):''}
+    ${!D.add.length&&!D.chg.length&&!D.del.length&&!D.miss.length?'<div class="small" style="padding:8px 0">바뀐 기일이 없습니다.</div>':''}
+    ${R.P.length?`<div class="small" style="margin-top:12px;font-weight:700;color:var(--ink)">진행내용 ${R.P.length}건 (최근 5건)</div>${[...R.P].sort((a,b)=>a.d<b.d?1:-1).slice(0,5).map(p=>`<div class="small" style="padding:4px 0;line-height:1.5">${p.d.slice(2).replace(/-/g,'.')} ${esc(p.t)}</div>`).join('')}`:''}
+    <button class="btn" data-act="upapply" style="margin-top:12px">캘린더에 반영</button>
+    ${events.some(e=>e.src==='xl'&&normNo(e.no)===R.no)?'<div class="small" style="margin-top:6px">엑셀에서 온 일정도 고칩니다. 나중에 옛 엑셀을 다시 올려 [바꾸기]하면 되돌아가니, 엑셀은 새로 받은 것을 쓰세요.</div>':''}</div>`:''}`;
+};
+async function ocrImgs(files){ await loadTess(); const W=await window.Tesseract.createWorker('kor'), out=[];
+  try{ for(let i=0;i<files.length;i++){ busyStep(`캡처 ${i+1} / ${files.length} 글자 읽는 중`, i/files.length);
+      let bmp; try{ bmp=await createImageBitmap(files[i],{imageOrientation:'from-image'}); }catch(e){ bmp=await createImageBitmap(files[i]); }
+      const sc=bmp.width<1400?2:1, c=document.createElement('canvas'); c.width=bmp.width*sc; c.height=bmp.height*sc; const x=c.getContext('2d'); x.filter='grayscale(1) contrast(1.25)'; x.drawImage(bmp,0,0,c.width,c.height); bmp.close&&bmp.close();
+      const {data}=await W.recognize(c); c.width=c.height=0; out.push(String(data.text||'').replace(/[ \t]+/g,' ')); } }
+  finally{ try{ await W.terminate(); }catch(e){} }
+  return out.join('\n'); }
+function upApply(){ const U=st.up, R=parseProg(U.text,U.no); if(!R.no) return; const D=progDiff(R), cs=cases.find(c=>!c.done&&normNo(c.no)===R.no), base=events.find(e=>normNo(e.no)===R.no)||{};
+  const dels=new Set([...D.del.map(x=>x.e.id), ...D.miss.filter((x,i)=>!(st.upKeep&&st.upKeep[i])).map(x=>x.e.id)]);
+  events=events.filter(e=>!dels.has(e.id)).map(e=>{ const c=D.chg.find(x=>x.e.id===e.id); return c?{...e, time:c.h.time||e.time, place:c.h.place||e.place, memo:(e.memo?e.memo+'\n':'')+kd(today())+' 진행 업데이트로 변경'}:e; });
+  D.add.forEach(h=>events.push({id:uid(), src:'upd', date:h.date, time:h.time||'', kind:h.kind, no:base.no||(cs&&cs.no)||R.no, title:base.title||(cs&&cs.title)||'', court:base.court||(cs&&cs.court)||'', place:h.place, party:base.party||(cs&&cs.party)||'', memo:'', ...(cs?{caseId:cs.id}:{})}));
+  const pl=prog[R.no]||[], seen=new Set(pl.map(p=>p.d+p.t)); R.P.forEach(p=>{ if(!seen.has(p.d+p.t)){ pl.push(p); seen.add(p.d+p.t); } }); pl.sort((a,b)=>a.d<b.d?1:-1); prog[R.no]=pl.slice(0,200);
+  if(cs){ const nx=events.filter(e=>normNo(e.no)===R.no&&e.date>=today()).sort(evSort)[0]; cs.lit=cs.lit||{role:'피고',fu:{},recv:cs.start,stage:'접수'}; if(nx){ cs.lit.next=nx.date; cs.lit.ntime=nx.time; cs.lit.nkind=nx.kind; } else cs.lit.next='';
+    if(R.P.length) cs.memo=(cs.memo?cs.memo+'\n':'')+'['+kd(today())+' 진행] '+[...R.P].sort((a,b)=>a.d<b.d?1:-1).slice(0,3).map(p=>p.d.slice(5).replace('-','.')+' '+p.t).join(' / '); }
+  save(); const n=D.add.length+D.chg.length+dels.size; st.up=null; st.upKeep=null; const nx=events.filter(e=>normNo(e.no)===R.no&&e.date>=today()).sort(evSort)[0];
+  if(nx){ st.cd=nx.date; st.cm=nx.date.slice(0,7); } toast(n?`기일 ${n}건을 고쳤습니다`+(nx?' · 다음 '+kd(nx.date):''):'바뀐 기일이 없어 진행내용만 저장했습니다'); st.tab='cal'; go('cal'); }
+function updAct(a,t){
+  if(a==='upd'){ st.up={no:t&&t.dataset.no||'', text:''}; st.upKeep=null; closeModal(); go('upd'); }
+  else if(a==='updback'){ st.up=null; go('cal'); }
+  else if(a==='upcopy') copy(st.up.no,'사건번호를 복사했습니다');
+  else if(a==='uppaste'){ (navigator.clipboard&&navigator.clipboard.readText?navigator.clipboard.readText():Promise.reject()).then(x=>{ if(!x.trim()) return toast('복사한 내용이 없습니다'); st.up.text=x; st.upKeep=null; render(); }).catch(()=>{ toast('아래 칸을 길게 눌러 직접 붙여 넣어 주세요'); const e=$('#up-text'); if(e) e.focus(); }); }
+  else if(a==='upread'){ st.up.text=($('#up-text')||{}).value||''; st.up.no=($('#up-no')||{}).value.trim(); st.upKeep=null; render(); }
+  else if(a==='upapply') upApply();
+  else return false; return true; }
 /* ---------- 렌더 ---------- */
 function render(){
   if (locked) { $('#view').innerHTML = `<div class="lock"><svg width="64" height="64" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#fff" fill-opacity=".12"/><path d="M40 30v-5a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v5" fill="none" stroke="#fff" stroke-width="4"/><rect x="18" y="30" width="64" height="46" rx="7" fill="#fff"/><circle cx="50" cy="56" r="12" fill="#F5A524"/><path d="M44 56l4 4 8-8" fill="none" stroke="#14213D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="font-size:20px">나의매니저가 잠겨 있습니다</b><form id="lockf" style="display:flex;flex-direction:column;gap:12px;align-items:center"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN" placeholder="PIN"><button class="btn" style="background:#fff;color:var(--navy);width:220px">열기</button></form><span style="font-size:12.5px;color:#C9D3E6;text-align:center;max-width:280px">데이터는 이 PIN으로 암호화되어 있습니다. PIN을 잊으면 백업 없이 되살릴 수 없습니다.</span></div>`; document.querySelector('.tabs').style.display='none'; setTimeout(()=>{ const i=$('#pin'); i&&i.focus(); },50); return; }
@@ -1583,7 +1657,7 @@ document.addEventListener('click', e=>{
   if(t.dataset.plus){ readForm(); st.draft.manual=add(today(),+t.dataset.plus); render(); return; }
   if(t.dataset.tpl!==undefined){ const x=TPL[+t.dataset.tpl]; modal(`<div class="row"><b>${x[0]}</b><button class="ib" data-act="mclose" aria-label="닫기">✕</button></div><pre class="tpl">${esc(x[2])}</pre><button class="btn" data-act="copytpl" data-i="${t.dataset.tpl}" style="margin-top:10px">복사</button>`); return; }
   const a = t.dataset.act; const c = cases.find(x=>x.id===st.id);
-  if(a && (calAct(a) || litAct(a,t))) return;
+  if(a && (calAct(a) || litAct(a,t) || updAct(a,t))) return;
   if(a==='new'){ st.draft=newDraft(); go('form'); }
   else if(a==='attsave'){ const id=st.an.attachTo; Promise.all(st.an.imgs.map(o=>saveAttach(id, blurredData(o), '추가 사진 (가림 처리)'))).then(()=>{ st.an=AN0(); st.id=id; st.tab='list'; toast('사진을 저장했습니다'); go('detail'); }); }
   else if(a==='toan'){ st.tab='ai'; go('an'); }
@@ -1631,8 +1705,8 @@ document.addEventListener('click', e=>{
   else if(a==='copyno'&&c) copy(c.no,'사건번호를 복사했습니다');
   else if(a==='mclose') closeModal();
   else if(a==='copytpl'){ copy(TPL[+t.dataset.i][2],'서식을 복사했습니다'); }
-  else if(a==='export'){ const ok=download('mymanager-backup-'+today()+'.json', ls.get(EKEY)?JSON.stringify({app:'mymanager',v:1,enc:JSON.parse(ls.get(EKEY))}):JSON.stringify({app:'mymanager',v:1,cases,events},null,1),'application/json'); if(ok!==null) toast(ok?'백업 파일을 받았습니다':'다운로드가 막혀 있습니다. 내용 복사를 쓰세요'); }
-  else if(a==='copyjson') copy(ls.get(EKEY)?JSON.stringify({app:'mymanager',v:1,enc:JSON.parse(ls.get(EKEY))}):JSON.stringify({app:'mymanager',v:1,cases,events}),'백업 내용을 복사했습니다');
+  else if(a==='export'){ const ok=download('mymanager-backup-'+today()+'.json', ls.get(EKEY)?JSON.stringify({app:'mymanager',v:1,enc:JSON.parse(ls.get(EKEY))}):JSON.stringify({app:'mymanager',v:1,cases,events,prog},null,1),'application/json'); if(ok!==null) toast(ok?'백업 파일을 받았습니다':'다운로드가 막혀 있습니다. 내용 복사를 쓰세요'); }
+  else if(a==='copyjson') copy(ls.get(EKEY)?JSON.stringify({app:'mymanager',v:1,enc:JSON.parse(ls.get(EKEY))}):JSON.stringify({app:'mymanager',v:1,cases,events,prog}),'백업 내용을 복사했습니다');
   else if(a==='lockon') modal(`<b>PIN 잠금 켜기</b><p class="small">숫자 4~8자리. 데이터가 이 PIN으로 암호화됩니다. PIN을 잊으면 되살릴 수 없으니 먼저 백업을 받아 두세요.</p><form id="pinf"><input id="pin1" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="새 PIN" aria-label="새 PIN" style="width:100%;min-height:48px;font-size:20px;border:1px solid #C5CBD6;border-radius:10px;text-align:center"><input id="pin2" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="한 번 더" aria-label="PIN 확인" style="width:100%;min-height:48px;font-size:20px;border:1px solid #C5CBD6;border-radius:10px;text-align:center;margin-top:8px"><button class="btn" style="margin-top:10px">켜기</button></form><button class="btn ghost" data-act="mclose" style="margin-top:8px">취소</button>`);
   else if(a==='lockoff') modal(`<b>잠금을 끌까요?</b><p class="small">데이터가 암호화 없이 저장됩니다.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="mclose">취소</button><button class="btn" data-act="lockoffok">끄기</button></div>`);
   else if(a==='lockoffok'){ disableLock().then(()=>{ closeModal(); toast('잠금을 껐습니다'); render(); }); }
@@ -1649,7 +1723,7 @@ document.addEventListener('click', e=>{
   else if(a==='insthide'){ prefs.installHide=true; savePrefs(); render(); }
   else if(a==='openext'){ if(isAndroid) location.href='intent://'+location.host+location.pathname+'#Intent;scheme=https;package=com.android.chrome;end'; else location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href); }
   else if(a==='wipe') modal(`<b>모든 사건을 지울까요?</b><p class="small">백업이 없으면 되돌릴 수 없습니다.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="mclose">취소</button><button class="btn" style="background:var(--red)" data-act="wipeok">모두 지우기</button></div>`);
-  else if(a==='wipeok'){ IDB.clear().catch(()=>{}); cases=[]; events=[]; ls.del(EKEY); ls.del(KEY); key=null; salt=null; closeModal(); toast('모두 지웠습니다'); render(); }
+  else if(a==='wipeok'){ IDB.clear().catch(()=>{}); cases=[]; events=[]; prog={}; ls.del(EKEY); ls.del(KEY); key=null; salt=null; closeModal(); toast('모두 지웠습니다'); render(); }
   else if(a==='sample'){
     const t0=today();
     const mk=(rule,start,o)=>{ const r=R(rule), k=r.n?calc(r,start):null; return {id:uid(),rule,start,manual:'',cat:r.cat,pre:r.must?[14,7,3,1,0]:[3,1,0],done:false,created:t0,rec:k?k.rec:'',exp:k?k.exp:'',court:'',party:'',memo:'',...o}; };
@@ -1672,6 +1746,9 @@ document.addEventListener('change', e=>{
     if(t.id==='ld-stage'){ c.lit.stage=t.value; litSync(c); toast('진행 단계: '+t.value); } else { if(t.checked) c.lit.fu[t.dataset.fu]=today(); else delete c.lit.fu[t.dataset.fu]; if(+t.dataset.fu===1&&t.checked&&(c.lit.stage||'접수')==='접수'){} }
     save(); const y=scrollY; render(); window.scrollTo(0,y); return; }
   if(t.id==='f-cat'){ readForm(); const y=scrollY; render(); window.scrollTo(0,y); return; }
+  if(t.dataset.upmiss!==undefined){ st.upKeep=st.upKeep||{}; st.upKeep[t.dataset.upmiss]=!t.checked; return; }
+  if(t.id==='up-img' && t.files.length){ const fs=[...t.files].slice(0,10); t.value=''; busyOn('캡처 글자 읽는 중','캡처는 이 휴대폰 안에서만 읽고 저장하지 않습니다'); ocrImgs(fs).then(x=>{ busyOff(); if(x.replace(/\s/g,'').length<20) return toast('글자를 읽지 못했습니다. 화면을 크게 캡처해 주세요'); st.up.text=(st.up.text?st.up.text+'\n':'')+x; st.up.ocr=true; st.upKeep=null; render(); toast('캡처 '+fs.length+'장을 읽었습니다'); }).catch(()=>{ busyOff(); toast('글자 읽기를 쓸 수 없습니다 (인터넷 연결 확인)'); }); return; }
+  if(t.id==='up-no'){ st.up.no=t.value.trim(); render(); return; }
   if(t.id==='catsel'){ st.cat=t.value; render(); return; }
   if(t.id==='an-hint'){ st.an.hint=t.value; st.an.autoSet=false; st.an.autoNote=t.value==='auto'?'':'직접 고른 서류 종류: '+R(t.value).name; return; }
   if(t.id==='an-served'){ st.an.res.servedDate=t.value; render(); return; }
@@ -1687,7 +1764,7 @@ document.addEventListener('change', e=>{
 });
 document.addEventListener('input', e=>{ if(e.target.id==='an-text'){ st.an.text=e.target.value; return; } if(e.target.id==='an-draft'){ st.an.draft=e.target.value; return; } if(e.target.id==='glq'){ st.glq=e.target.value; const pos=e.target.selectionStart; render(); const q=$('#glq'); q.focus(); q.setSelectionRange(pos,pos); return; } if(e.target.id==='q'){ st.q=e.target.value; const pos=e.target.selectionStart; render(); const q=$('#q'); q.focus(); q.setSelectionRange(pos,pos); } });
 const prompt2 = {};
-function mergeBackup(j){ const mg=(a,b)=>{ const ids=new Set(a.map(x=>x.id)); return (b||[]).filter(x=>x&&x.id&&!ids.has(x.id)); }; const c=mg(cases,j.cases), ek=new Set(events.map(evKey)), v=mg(events,j.events).filter(e=>!ek.has(evKey(e))); cases=cases.concat(c); events=events.concat(v); save(); toast('사건 '+c.length+'건, 일정 '+v.length+'건을 불러왔습니다'); }
+function mergeBackup(j){ const mg=(a,b)=>{ const ids=new Set(a.map(x=>x.id)); return (b||[]).filter(x=>x&&x.id&&!ids.has(x.id)); }; const c=mg(cases,j.cases), ek=new Set(events.map(evKey)), v=mg(events,j.events).filter(e=>!ek.has(evKey(e))); cases=cases.concat(c); events=events.concat(v); Object.entries(j.prog||{}).forEach(([k,l])=>{ if(!prog[k]) prog[k]=l; }); save(); toast('사건 '+c.length+'건, 일정 '+v.length+'건을 불러왔습니다'); }
 document.addEventListener('submit', async e=>{
   e.preventDefault(); const f=e.target;
   if(f.id==='lockf') unlock($('#pin').value);
