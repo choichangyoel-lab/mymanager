@@ -57,7 +57,7 @@ main{flex:1;padding:0 0 96px}
 .cday i.now{background:var(--navy);color:#fff;font-weight:700}
 .cday em{font-style:normal;font-size:10.5px;line-height:15px;color:#fff;border-radius:4px;padding:0 2px;overflow:hidden;white-space:nowrap;text-align:center}
 .cday small{font-size:10.5px;line-height:12px;color:var(--mute);text-align:center}
-.tabs button{border:0;background:none;min-height:60px;font-size:11.5px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tabs button{border:0;background:none;min-height:62px;font-size:13.5px;font-weight:600;white-space:nowrap;letter-spacing:-.6px;padding:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .tabs button[aria-current=page]{color:var(--navy);font-weight:700}
 .fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(76px + env(safe-area-inset-bottom));z-index:4;height:54px;padding:0 20px;border-radius:27px;border:0;background:var(--navy);color:#fff;font-weight:700;box-shadow:0 8px 20px rgba(20,33,61,.3);display:flex;align-items:center;gap:6px}
 .case{display:block;width:calc(100% - 24px);text-align:left;border:0;background:#fff;border-radius:14px;padding:14px;margin:10px 12px 0;border-left:5px solid var(--c,#C5CBD6)}
@@ -288,9 +288,11 @@ const V = {
     return `<header class="top"><small>나의매니저 · 내 법무 업무</small><h1>${kd(today())}</h1>
       <button class="btn" data-act="toan" style="margin-top:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4)">${ICAM} 서류 촬영·파일 올려서 분석</button></header>
     ${installCard()}
+    ${!ls.get(EKEY)&&!prefs.pinLater?`<div class="card" style="border:2px solid var(--red)"><b style="font-size:15px">🔒 앱 잠금(PIN)이 꺼져 있습니다</b><div class="small" style="margin-top:4px;line-height:1.6">켜면 앱을 열 때마다 PIN을 넣어야 하고, 사건·서류·API 키가 모두 암호화됩니다. 휴대폰을 남이 열어도 내용을 볼 수 없습니다.</div><div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px"><button class="btn" data-act="lockon">PIN 잠금 켜기</button><button class="btn ghost" data-act="pinlater">나중에</button></div></div>`:''}
     ${urgent.length?`<div class="banner"><b>급한 기한 ${urgent.length}건</b> · ${urgent.slice(0,3).map(c=>esc(c.title)+' '+dlabel(diff(due(c)))).join(', ')}</div>`:''}
     ${nodue.length?`<div class="banner" style="background:#FFF4E5;border-color:#F2C98A;color:#6B4A1E"><b>기한을 정하지 않은 사건 ${nodue.length}건</b> · 눌러서 날짜를 넣어 주세요</div>`:''}
     ${(()=>{ const w=calItems().filter(x=>x.ev&&diff(x.date)>=0&&diff(x.date)<=7); return w.length?`<div style="padding:16px 16px 0" class="row"><b style="font-size:15px">7일 안 소송 일정 ${w.length}건</b><button class="chip" data-tab="cal">캘린더</button></div>${w.slice(0,5).map(x=>calRow(x,true)).join('')}`:''; })()}
+    ${linkCard(['myc','prec','auc','ecfs'])}
     <div style="padding:16px 16px 0" class="row"><b style="font-size:15px">업무별</b></div>
     ${GRP.map(([g,ks])=>`<div class="small" style="padding:12px 16px 0;font-weight:700">${g}</div><div class="tiles">${ks.filter(k=>k!=='etc'||cases.some(c=>c.cat==='etc'&&!c.done)).map(card).join('')}</div>`).join('')}
     <div style="padding:16px 16px 0" class="row"><b style="font-size:15px">다가오는 기한</b>${open.length>5?'<button class="chip" data-tab="list">전체 보기</button>':''}</div>
@@ -447,13 +449,15 @@ const V = {
       <button class="btn" data-act="ics" style="margin-top:10px" ${d?'':'disabled'}>휴대폰 캘린더에 알림 등록</button>
       <div class="small" style="margin-top:6px">일정 파일을 열면 캘린더 앱에 알림이 붙은 일정이 추가됩니다. 앱을 안 열어도 알림이 옵니다.</div></div>
     <div class="card"><h3>법원 사건 확인</h3>
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="copyno" ${c.no?'':'disabled'}>사건번호 복사</button><a class="btn ghost" href="https://www.scourt.go.kr" target="_blank" rel="noopener" style="text-decoration:none">대법원 사이트 열기</a></div>
-      <div class="small" style="margin-top:6px">사건번호를 복사한 뒤 대법원 사이트의 '나의 사건검색'에 붙여 넣으세요.</div></div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="copyno" ${c.no?'':'disabled'}>사건번호 복사</button>${linkBtn('myc',1)}</div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px">${c.cat==='exec'||/타경/.test(c.no||'')?linkBtn('auc',1):linkBtn('ecfs',1)}${linkBtn('prec',1)}</div>
+      <div class="small" style="margin-top:6px">사건번호를 복사한 뒤 나의 사건검색(경매는 경매사건검색)에 붙여 넣으세요.</div></div>
     <div style="padding:16px 12px 0;display:grid;gap:8px"><button class="btn ${c.done?'ghost':''}" data-act="toggle">${c.done?'다시 진행 중으로':'처리 완료로 표시'}</button><button class="btn warn" data-act="del">삭제</button></div>`;
   },
   tpl(){
     return `<div class="bar"><h2 style="padding-left:12px">판단·서식</h2></div>
     <div class="card" style="border:2px solid var(--navy)"><div class="row"><div><b style="font-size:15px">법률용어 사전</b><div class="small">채권자·채무자부터 집행권원·추심명령까지 ${GLOS.length}개 · 신규 담당자용</div></div><button class="btn" data-act="gl" style="width:auto;padding:0 16px">열기</button></div></div>
+    ${linkCard(['prec','law','myc','auc'],'판례·법령·사건 검색')}
     <div class="card"><h3>판단 트리 <span class="small" style="font-weight:400">· 질문에 답하면 결론이 나옵니다</span></h3>${GRP.flatMap(x=>x[1]).map(g=>{ const xs=Object.entries(TREES).filter(([k,T])=>(T.g||'etc')===g); return xs.length?`<div class="small" style="margin:14px 0 0;font-weight:700;color:${CAT[g][1]}">${CAT[g][0]}</div>`+xs.map(([k,T])=>`<button class="case" data-tree="${k}" style="width:100%;margin:6px 0 0;--c:${CAT[g][1]};background:#F4F5F7"><b>${T.title}</b><div class="small">${T.sub}</div></button>`).join(''):''; }).join('')}</div>
     ${TPL.map((t,i)=>`<div class="card"><div class="row"><b>${t[0]}</b><button class="chip" data-tpl="${i}">보기·복사</button></div><div class="small">${t[1]}</div></div>`).join('')}
     <div class="card"><h3>기한 자동 분류 규칙</h3>${RULES.map(r=>`<div class="row" style="padding:7px 0;border-top:1px solid #EEF0F3;align-items:flex-start"><span style="font-size:13.5px">${r.name}<span class="small" style="display:block">${r.base} · ${r.law}</span></span><span class="pill ${r.n?(r.n<30?'red':'amb'):'gry'}">${r.n?(r.n%7===0&&r.n<30?r.n/7+'주':r.n+'일'):'직접'}</span></div>`).join('')}
@@ -1028,7 +1032,8 @@ function installCard(){
 
 /* ---------- 앱 주소 · 설치 안내 · 사용법 ---------- */
 const APP_URL = 'https://choichangyoel-lab.github.io/mymanager/';
-const APP_VER = '23';
+const APP_VER = '24';
+try{ if(!history.state) history.replaceState({root:1},''); }catch(e){}
 const HELP = [
  ['처음 시작하기', `<ol><li>설치 안내가 뜨면 <b>앱 설치</b>(안드로이드) 또는 <b>공유 → 홈 화면에 추가</b>(아이폰)를 누릅니다.</li><li>설정 → 보안에서 <b>앱 잠금(PIN)</b>을 켭니다. 켜면 사건·사진이 암호화됩니다.</li><li>휴대폰에 Claude·ChatGPT·Gemini 앱 중 쓰는 앱을 설치하고 로그인해 둡니다.</li></ol>`],
  ['홈 — 업무별 카드', `<p>업무를 다섯 묶음으로 보여 줍니다.</p><ul><li><b>집행·채권</b>: 압류·집행 서류, 미수채권, 직원 구상금, 사고 대지급금</li><li><b>소송·계약</b>: 소송·분쟁, 계약 검토·자문, 대외 문서·외부 자문</li><li><b>고객 권리·민원</b>: 민원·분쟁조정, 고객의 소리, 수사기관·법원 자료 요청, 상속·후견·휴면계좌, 보이스피싱·명의도용</li><li><b>규제·회사·리스크</b>: 금감원 검사·제재, 회사 법무, 신상품·영업 검토, 금융사고·보험·개인정보 사고, 인사·노무</li><li><b>지식관리</b></li></ul><p>카드를 누르면 그 업무의 사건과 처리 단계가 나옵니다. 숫자는 진행 중인 건수, 색 표시는 가장 급한 기한입니다.</p>`],
@@ -1458,6 +1463,24 @@ function apiCard(){ const u=keys.usage&&keys.usage.m===today().slice(0,7)?keys.u
     <div class="row" style="margin-top:10px;font-size:14px"><span>이번 달 사용</span><b>${u.n}건 · 약 $${u.usd.toFixed(2)}</b></div>
     ${ls.get(EKEY)?'':'<div class="banner" style="margin:10px 0 0">PIN 잠금이 꺼져 있어 API 키가 암호화되지 않습니다. 아래 보안에서 PIN 잠금을 켜 주세요.</div>'}
     <div class="small" style="margin-top:8px;line-height:1.6">키는 이 휴대폰에만 저장되고 Anthropic 서버로만 보냅니다. 가린 사진·글만 보내며, 원본 보내기를 고른 경우에만 원본이 갑니다. 사용 금액은 앱이 계산한 추정치이니 정확한 금액은 Claude 콘솔에서 확인하세요.</div>`:''}`; }
+/* ---------- 법원 바로가기 ---------- */
+const LINKS={prec:['판례 검색','대법원 종합법률정보','https://portal.scourt.go.kr/'], myc:['나의 사건검색','사건 진행·기일 확인','https://www.scourt.go.kr/portal/information/events/search/search.jsp'], auc:['경매사건검색','법원경매정보','https://www.courtauction.go.kr/'], ecfs:['전자소송','서류 제출·열람','https://ecfs.scourt.go.kr/'], law:['법령 찾기','국가법령정보센터','https://www.law.go.kr/']};
+const linkBtn=(k,sm)=>`<a class="btn ghost" href="${LINKS[k][2]}" target="_blank" rel="noopener" style="text-decoration:none;flex-direction:column;gap:0;min-height:${sm?48:58}px;padding:4px 6px;line-height:1.25"><b style="font-size:14.5px">${LINKS[k][0]}</b>${sm?'':`<span class="small" style="font-size:11.5px">${LINKS[k][1]}</span>`}</a>`;
+const linkCard=(ks,h)=>`<div class="card"><h3>${h||'법원·법령 바로가기'}</h3><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${ks.map(k=>linkBtn(k)).join('')}</div></div>`;
+/* ---------- 뒤로가기: 앱을 닫지 않고 이전 화면으로 ---------- */
+let navPop=false, navSkip=false, navExitAt=0;
+const navKey=()=>[st.view,st.tab,st.id||''].join('|');
+function navPush(){ if(navPop||locked) return; const k=navKey(), h=history.state||{}; if(h.k===k||h.m) return; history.pushState({k, v:st.view, t:st.tab, id:st.id||null}, ''); }
+window.addEventListener('popstate', e=>{
+  if(navSkip){ navSkip=false; return; }
+  if($('#modal').classList.contains('on')){ $('#modal').classList.remove('on'); return; }
+  const h=e.state;
+  if(!h||h.root){ if(Date.now()-navExitAt<2000){ history.back(); return; } navExitAt=Date.now(); history.pushState({k:navKey(), v:st.view, t:st.tab, id:st.id||null},''); if(st.view!=='home'){ st.view='home'; st.tab='home'; navPop=true; render(); navPop=false; window.scrollTo(0,0); } toast('뒤로를 한 번 더 누르면 앱이 닫힙니다'); return; }
+  if(h.m) { history.back(); return; }
+  if(locked) return;
+  st.view=h.v; st.tab=h.t; st.id=h.id; if(h.v==='form'||h.v==='evform'){ st.view=h.t==='cal'?'cal':h.t==='set'?'set':'list'; }
+  if(h.v==='xl'&&!st.xl) st.view='cal'; if(h.v==='rep'&&!st.rp) st.view='list';
+  navPop=true; render(); navPop=false; window.scrollTo(0,0); });
 /* ---------- 렌더 ---------- */
 function render(){
   if (locked) { $('#view').innerHTML = `<div class="lock"><svg width="64" height="64" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#fff" fill-opacity=".12"/><path d="M40 30v-5a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v5" fill="none" stroke="#fff" stroke-width="4"/><rect x="18" y="30" width="64" height="46" rx="7" fill="#fff"/><circle cx="50" cy="56" r="12" fill="#F5A524"/><path d="M44 56l4 4 8-8" fill="none" stroke="#14213D" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><b style="font-size:20px">나의매니저가 잠겨 있습니다</b><form id="lockf" style="display:flex;flex-direction:column;gap:12px;align-items:center"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN" placeholder="PIN"><button class="btn" style="background:#fff;color:var(--navy);width:220px">열기</button></form><span style="font-size:12.5px;color:#C9D3E6;text-align:center;max-width:280px">데이터는 이 PIN으로 암호화되어 있습니다. PIN을 잊으면 백업 없이 되살릴 수 없습니다.</span></div>`; document.querySelector('.tabs').style.display='none'; setTimeout(()=>{ const i=$('#pin'); i&&i.focus(); },50); return; }
@@ -1465,7 +1488,7 @@ function render(){
   $('#view').innerHTML = `<main>${V[key]()}</main>${st.view==='home'||st.view==='list'?'<button class="fab" data-act="new"><span style="font-size:22px;line-height:1">+</span> 직접 등록</button>':''}`;
   document.querySelectorAll('.tabs button').forEach(b=>{ if(b.dataset.tab===st.tab) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   document.querySelector('.tabs').style.display = st.view==='form'||st.view==='evform' ? 'none' : 'grid';
-  after();
+  after(); navPush();
 }
 function readAn(){ const A=st.an, v=id=>{ const e=$('#'+id); return e?e.value:undefined; }; ['text','hint','draft','dl'].forEach(k=>{ const x=v('an-'+k); if(x!==undefined) A[k]=x; }); if(A.text && A.hint==='auto'){ const c=classify(A.text); if(c) setAuto(c,'글'); } }
 function after(){
@@ -1524,8 +1547,8 @@ function download(name, text, type){
   if(inPreview){ modal(`<b>미리보기에서는 파일 저장이 막혀 있습니다</b><p class="small">GitHub에 올려 홈 화면에 설치한 나의매니저에서는 캘린더 등록과 백업 파일 받기가 바로 됩니다.</p><button class="btn" data-act="mclose">확인</button>`); return null; }
   try { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500); return true; } catch(e){ return false; }
 }
-function modal(html){ $('#mbody').innerHTML=html; $('#modal').classList.add('on'); }
-function closeModal(){ $('#modal').classList.remove('on'); }
+function modal(html){ $('#mbody').innerHTML=html; if(!$('#modal').classList.contains('on')&&!locked) history.pushState({m:1,k:navKey()},''); $('#modal').classList.add('on'); }
+function closeModal(){ const on=$('#modal').classList.contains('on'); $('#modal').classList.remove('on'); if(on&&history.state&&history.state.m){ navSkip=true; history.back(); } }
 async function copy(t, ok){ try{ await navigator.clipboard.writeText(t); toast(ok); }catch(e){ modal(`<b>아래 내용을 길게 눌러 복사하세요</b><pre class="tpl">${esc(t)}</pre><button class="btn" data-act="mclose" style="margin-top:10px">닫기</button>`); } }
 
 /* ---------- 이벤트 ---------- */
@@ -1607,6 +1630,7 @@ document.addEventListener('click', e=>{
   else if(a==='lockoff') modal(`<b>잠금을 끌까요?</b><p class="small">데이터가 암호화 없이 저장됩니다.</p><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button class="btn ghost" data-act="mclose">취소</button><button class="btn" data-act="lockoffok">끄기</button></div>`);
   else if(a==='lockoffok'){ disableLock().then(()=>{ closeModal(); toast('잠금을 껐습니다'); render(); }); }
   else if(a==='locknow') lockNow();
+  else if(a==='pinlater'){ prefs.pinLater=true; savePrefs(); toast('설정 → 보안에서 언제든 켤 수 있습니다'); render(); }
   else if(a==='install' && installEvt){ installEvt.prompt(); installEvt.userChoice.then(ch=>{ installEvt=null; if(instOpen){ closeModal(); instOpen=false; if(ch&&ch.outcome!=='accepted') maybeTour(); } render(); }); }
   else if(a==='instlater'){ closeModal(); instOpen=false; maybeTour(); }
   else if(a==='instsheet'){ openInstSheet(); }
@@ -1669,7 +1693,7 @@ if('serviceWorker' in navigator && location.protocol==='https:' && !location.hos
   let reloaded=false; const hadCtl=!!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(hadCtl && !reloaded && !st.an.imgs.length && !st.xl && !st.ed){ reloaded=true; location.reload(); } }); }
 render();
 setTimeout(autoInstall, 700);
-window.__mm = {parseWon, render, saveAnalysis, rpData, get rpt(){return st.rpt;}, parseDates, parseTime, evIcs, get events(){return events;}, calc, R, HOL, off, st, get cases(){return cases;}};
+window.__mm = {parseDates, parseTime, evIcs, get events(){return events;}, calc, R, HOL, off, st, get cases(){return cases;}};
 }
 </script>
 </body>
